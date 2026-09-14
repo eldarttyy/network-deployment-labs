@@ -1,0 +1,16 @@
+switch,model,psu_model,psu_count,psu_mode,device_type,count,notes
+# PLU-HQ deployment plan. One row per device type per switch.
+#
+#   python3 poe_budget.py --plan data/plu-idf1-plan.csv --check-redundancy
+#
+# Three switches, three outcomes: one comfortable, one tight, one that does not
+# fit. The third one is the reason this tool exists — it fits fine if you plan
+# against typical draw, and fails the moment the switch allocates by class.
+plu-idf1-sw01,C9300-48P,PWR-C1-1100WAC,2,redundant,IP Phone 8841,36,work-area phones
+plu-idf1-sw01,C9300-48P,PWR-C1-1100WAC,2,redundant,AIR-AP2802I,4,ceiling APs
+plu-idf1-sw01,C9300-48P,PWR-C1-1100WAC,2,redundant,Camera-Fixed,2,corridor cameras
+plu-idf2-sw01,C9300-48P,PWR-C1-715WAC,1,single,IP Phone 8845,24,video phones
+plu-idf2-sw01,C9300-48P,PWR-C1-715WAC,1,single,AIR-AP2802I,2,ceiling APs
+plu-idf2-sw02,C9300-48P,PWR-C1-715WAC,1,single,C9120AXI,18,wireless refresh - Wi-Fi 6 APs
+plu-idf2-sw02,C9300-48P,PWR-C1-715WAC,1,single,IP Phone 8841,8,
+plu-idf2-sw02,C9300-48P,PWR-C1-715WAC,1,single,Camera-PTZ,2,lobby PTZ

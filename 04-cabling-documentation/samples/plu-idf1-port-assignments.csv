@@ -1,0 +1,53 @@
+# PLU-HQ IDF1 Rack 01 — port assignment record
+# Audited 2026-07-22. Reconciled against plu-idf1-sw01 running-config.
+# Verify with: python3 tools/validate_records.py --records samples/plu-idf1-port-assignments.csv \
+#                  --config ../02-network-automation/mock_devices/_default/show_running_config.txt
+site,space,rack,panel,panel_port,outlet_id,room,media,switch,switch_port,role,vlan,patch_color,status,description,last_verified,notes
+PLU,IDF1,R01,PP01,01,IDF1-PP01-01,Rm1001,CAT6,plu-idf1-sw01,GigabitEthernet1/0/1,USER,120,blue,in-service,USER:IDF1-PP01-01 Rm1001 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,02,IDF1-PP01-02,Rm1002,CAT6,plu-idf1-sw01,GigabitEthernet1/0/2,USER,120,blue,in-service,USER:IDF1-PP01-02 Rm1002 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,03,IDF1-PP01-03,Rm1003,CAT6,plu-idf1-sw01,GigabitEthernet1/0/3,USER,120,blue,in-service,USER:IDF1-PP01-03 Rm1003 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,04,IDF1-PP01-04,Rm1004,CAT6,plu-idf1-sw01,GigabitEthernet1/0/4,USER,120,blue,in-service,USER:IDF1-PP01-04 Rm1004 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,05,IDF1-PP01-05,Rm1005,CAT6,plu-idf1-sw01,GigabitEthernet1/0/5,USER,120,blue,in-service,USER:IDF1-PP01-05 Rm1005 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,06,IDF1-PP01-06,Rm1006,CAT6,plu-idf1-sw01,GigabitEthernet1/0/6,USER,120,blue,in-service,USER:IDF1-PP01-06 Rm1006 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,07,IDF1-PP01-07,Rm1007,CAT6,plu-idf1-sw01,GigabitEthernet1/0/7,USER,120,blue,in-service,USER:IDF1-PP01-07 Rm1007 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,08,IDF1-PP01-08,Rm1008,CAT6,plu-idf1-sw01,GigabitEthernet1/0/8,USER,120,blue,in-service,USER:IDF1-PP01-08 Rm1008 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,09,IDF1-PP01-09,Rm1009,CAT6,plu-idf1-sw01,GigabitEthernet1/0/9,USER,120,blue,in-service,USER:IDF1-PP01-09 Rm1009 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,10,IDF1-PP01-10,Rm1010,CAT6,plu-idf1-sw01,GigabitEthernet1/0/10,USER,120,blue,in-service,USER:IDF1-PP01-10 Rm1010 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,11,IDF1-PP01-11,Rm1011,CAT6,plu-idf1-sw01,GigabitEthernet1/0/11,USER,120,blue,in-service,USER:IDF1-PP01-11 Rm1011 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,12,IDF1-PP01-12,Rm1012,CAT6,plu-idf1-sw01,GigabitEthernet1/0/12,USER,120,blue,in-service,USER:IDF1-PP01-12 Rm1012 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,13,IDF1-PP01-13,Rm1013,CAT6,plu-idf1-sw01,GigabitEthernet1/0/13,USER,120,blue,in-service,USER:IDF1-PP01-13 Rm1013 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,14,IDF1-PP01-14,Rm1014,CAT6,plu-idf1-sw01,GigabitEthernet1/0/14,USER,120,blue,in-service,USER:IDF1-PP01-14 Rm1014 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,15,IDF1-PP01-15,Rm1015,CAT6,plu-idf1-sw01,GigabitEthernet1/0/15,USER,120,blue,in-service,USER:IDF1-PP01-15 Rm1015 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,16,IDF1-PP01-16,Rm1016,CAT6,plu-idf1-sw01,GigabitEthernet1/0/16,USER,120,blue,in-service,USER:IDF1-PP01-16 Rm1016 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,17,IDF1-PP01-17,Rm1017,CAT6,plu-idf1-sw01,GigabitEthernet1/0/17,USER,120,blue,in-service,USER:IDF1-PP01-17 Rm1017 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,18,IDF1-PP01-18,Rm1018,CAT6,plu-idf1-sw01,GigabitEthernet1/0/18,USER,120,blue,in-service,USER:IDF1-PP01-18 Rm1018 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,19,IDF1-PP01-19,Rm1019,CAT6,plu-idf1-sw01,GigabitEthernet1/0/19,USER,120,blue,in-service,USER:IDF1-PP01-19 Rm1019 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,20,IDF1-PP01-20,Rm1020,CAT6,plu-idf1-sw01,GigabitEthernet1/0/20,USER,120,blue,in-service,USER:IDF1-PP01-20 Rm1020 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,21,IDF1-PP01-21,Rm1021,CAT6,plu-idf1-sw01,GigabitEthernet1/0/21,USER,120,blue,in-service,USER:IDF1-PP01-21 Rm1021 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,22,IDF1-PP01-22,Rm1022,CAT6,plu-idf1-sw01,GigabitEthernet1/0/22,USER,120,blue,in-service,USER:IDF1-PP01-22 Rm1022 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,23,IDF1-PP01-23,Rm1023,CAT6,plu-idf1-sw01,GigabitEthernet1/0/23,USER,120,blue,in-service,USER:IDF1-PP01-23 Rm1023 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,24,IDF1-PP01-24,Rm1024,CAT6,plu-idf1-sw01,GigabitEthernet1/0/24,USER,120,blue,in-service,USER:IDF1-PP01-24 Rm1024 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,25,IDF1-PP01-25,Rm1025,CAT6,plu-idf1-sw01,GigabitEthernet1/0/25,USER,120,blue,in-service,USER:IDF1-PP01-25 Rm1025 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,26,IDF1-PP01-26,Rm1026,CAT6,plu-idf1-sw01,GigabitEthernet1/0/26,USER,120,blue,in-service,USER:IDF1-PP01-26 Rm1026 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,27,IDF1-PP01-27,Rm1027,CAT6,plu-idf1-sw01,GigabitEthernet1/0/27,USER,120,blue,in-service,USER:IDF1-PP01-27 Rm1027 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,28,IDF1-PP01-28,Rm1028,CAT6,plu-idf1-sw01,GigabitEthernet1/0/28,USER,120,blue,in-service,USER:IDF1-PP01-28 Rm1028 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,29,IDF1-PP01-29,Rm1029,CAT6,plu-idf1-sw01,GigabitEthernet1/0/29,USER,120,blue,in-service,USER:IDF1-PP01-29 Rm1029 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,30,IDF1-PP01-30,Rm1030,CAT6,plu-idf1-sw01,GigabitEthernet1/0/30,USER,120,blue,in-service,USER:IDF1-PP01-30 Rm1030 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,31,IDF1-PP01-31,Rm1031,CAT6,plu-idf1-sw01,GigabitEthernet1/0/31,USER,120,blue,in-service,USER:IDF1-PP01-31 Rm1031 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,32,IDF1-PP01-32,Rm1032,CAT6,plu-idf1-sw01,GigabitEthernet1/0/32,USER,120,blue,in-service,USER:IDF1-PP01-32 Rm1032 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,33,IDF1-PP01-33,Rm1033,CAT6,plu-idf1-sw01,GigabitEthernet1/0/33,USER,120,blue,in-service,USER:IDF1-PP01-33 Rm1033 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,34,IDF1-PP01-34,Rm1034,CAT6,plu-idf1-sw01,GigabitEthernet1/0/34,USER,120,blue,in-service,USER:IDF1-PP01-34 Rm1034 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,35,IDF1-PP01-35,Rm1035,CAT6,plu-idf1-sw01,GigabitEthernet1/0/35,USER,120,blue,in-service,USER:IDF1-PP01-35 Rm1035 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,36,IDF1-PP01-36,Rm1036,CAT6,plu-idf1-sw01,GigabitEthernet1/0/36,USER,120,blue,in-service,USER:IDF1-PP01-36 Rm1036 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,37,IDF1-PP01-37,Rm1037,CAT6,plu-idf1-sw01,GigabitEthernet1/0/37,USER,120,blue,in-service,USER:IDF1-PP01-37 Rm1037 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,38,IDF1-PP01-38,Rm1038,CAT6,plu-idf1-sw01,GigabitEthernet1/0/38,USER,120,blue,in-service,USER:IDF1-PP01-38 Rm1038 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,39,IDF1-PP01-39,Rm1039,CAT6,plu-idf1-sw01,GigabitEthernet1/0/39,USER,120,blue,in-service,USER:IDF1-PP01-39 Rm1039 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,40,IDF1-PP01-40,Rm1040,CAT6,plu-idf1-sw01,GigabitEthernet1/0/40,USER,120,blue,in-service,USER:IDF1-PP01-40 Rm1040 data+voice,2026-07-22,voice vlan 220
+PLU,IDF1,R01,PP01,41,IDF1-PP01-41,Rm1041,CAT6,plu-idf1-sw01,GigabitEthernet1/0/41,AP,120,green,in-service,AP:IDF1-PP01-41 Rm1041 ceiling AP,2026-07-22,AIR-AP2802I class 4 PoE+
+PLU,IDF1,R01,PP01,42,IDF1-PP01-42,Rm1042,CAT6,plu-idf1-sw01,GigabitEthernet1/0/42,AP,120,green,in-service,AP:IDF1-PP01-42 Rm1042 ceiling AP,2026-07-22,AIR-AP2802I class 4 PoE+
+PLU,IDF1,R01,PP01,43,IDF1-PP01-43,Rm1043,CAT6,plu-idf1-sw01,GigabitEthernet1/0/43,AP,120,green,in-service,AP:IDF1-PP01-43 Rm1043 ceiling AP,2026-07-22,AIR-AP2802I class 4 PoE+
+PLU,IDF1,R01,PP01,44,IDF1-PP01-44,Rm1044,CAT6,plu-idf1-sw01,GigabitEthernet1/0/44,AP,120,green,in-service,AP:IDF1-PP01-44 Rm1044 ceiling AP,2026-07-22,AIR-AP2802I class 4 PoE+
+PLU,IDF1,R01,PP01,45,IDF1-PP01-45,Rm1045,CAT6,plu-idf1-sw01,GigabitEthernet1/0/45,SPARE,120,,spare,SPARE:IDF1-PP01-45 terminated and tested,2026-07-22,terminated, tested, no patch cord
+PLU,IDF1,R01,PP01,46,IDF1-PP01-46,Rm1046,CAT6,plu-idf1-sw01,GigabitEthernet1/0/46,SPARE,120,,spare,SPARE:IDF1-PP01-46 terminated and tested,2026-07-22,terminated, tested, no patch cord
+PLU,IDF1,R01,FP01,01,IDF1-FP01-01,MDF,OS2,plu-idf1-sw01,GigabitEthernet1/0/47,UPLINK,,yellow,in-service,UPLINK:PLU-MDF-R01-SW01-Gi1/0/1 Po1 member,2026-07-22,Po1 member; strand pair 1
+PLU,IDF1,R01,FP01,02,IDF1-FP01-02,MDF,OS2,plu-idf1-sw01,GigabitEthernet1/0/48,UPLINK,,yellow,in-service,UPLINK:PLU-MDF-R01-SW01-Gi1/0/2 Po1 member,2026-07-22,Po1 member; strand pair 2

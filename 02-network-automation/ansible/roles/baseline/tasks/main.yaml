@@ -1,0 +1,182 @@
+---
+# Access-layer baseline. Every task is idempotent and tagged so a single concern
+# can be pushed without touching anything else.
+
+# --------------------------------------------------------------- identity
+- name: Set hostname and domain
+  cisco.ios.ios_system:
+    hostname: "{{ inventory_hostname }}"
+    domain_name: "{{ domain_name }}"
+  tags: [system, identity]
+
+# --------------------------------------------------------------- time
+# Time comes first: every log line after this depends on it being right.
+- name: Configure NTP servers
+  cisco.ios.ios_ntp_global:
+    config:
+      servers:
+        - server: "{{ ntp_server }}"
+          prefer: true
+        - server: "{{ ntp_server_2 }}"
+    state: merged
+  tags: [ntp, time]
+
+- name: Configure timezone and DST
+  cisco.ios.ios_config:
+    lines:
+      - "clock timezone {{ timezone }} {{ timezone_offset }} 0"
+      - "clock summer-time {{ timezone[:2] }}DT recurring"
+  tags: [ntp, time]
+
+# --------------------------------------------------------------- logging
+- name: Configure syslog
+  cisco.ios.ios_logging_global:
+    config:
+      hosts:
+        - hostname: "{{ syslog_server }}"
+      buffered:
+        size: 32768
+        severity: informational
+      trap:
+        severity: informational
+      source_interface: "Vlan{{ mgmt_vlan }}"
+      console:
+        severity: emergencies
+    state: merged
+  tags: [logging]
+
+- name: Enable millisecond timestamps
+  cisco.ios.ios_config:
+    lines:
+      - service timestamps log datetime msec localtime show-timezone
+      - service timestamps debug datetime msec localtime show-timezone
+  tags: [logging]
+
+# --------------------------------------------------------------- snmp
+- name: Configure SNMP for the monitoring stack
+  cisco.ios.ios_snmp_server:
+    config:
+      communities:
+        - name: "{{ snmp_ro_community }}"
+          ro: true
+          acl_v4: SNMP-ACL
+      contact: netops@lab.local
+      location: "{{ rack | default('UNSPECIFIED') }}"
+      hosts:
+        - host: "{{ monitoring_server }}"
+          community_string: "{{ snmp_ro_community }}"
+          version: "2c"
+      traps:
+        snmp:
+          linkdown: true
+          linkup: true
+          coldstart: true
+          warmstart: true
+        envmon:
+          fan: true
+          shutdown: true
+          supply: true
+          temperature: true
+    state: merged
+  tags: [snmp, monitoring]
+  no_log: true    # the community string is a credential
+
+- name: Persist SNMP ifIndex across reloads
+  cisco.ios.ios_config:
+    lines:
+      - snmp-server ifindex persist
+  tags: [snmp, monitoring]
+  # Without this, ifIndex values shuffle on reload and every interface graph in
+  # Grafana silently starts charting a different physical port.
+
+- name: Restrict SNMP to the monitoring host
+  cisco.ios.ios_config:
+    lines:
+      - "permit {{ monitoring_server }}"
+      - deny any log
+    parents: ip access-list standard SNMP-ACL
+    before: no ip access-list standard SNMP-ACL
+    match: exact
+  tags: [snmp, security]
+
+# --------------------------------------------------------------- security
+- name: Enable AAA with TACACS+
+  cisco.ios.ios_config:
+    lines:
+      - aaa new-model
+      - aaa authentication login default group TACGRP local
+      - aaa authorization exec default group TACGRP local
+      - aaa accounting commands 15 default start-stop group TACGRP
+  tags: [aaa, security]
+
+- name: Harden management planes
+  cisco.ios.ios_config:
+    lines:
+      - no ip http server
+      - no ip http secure-server
+      - service password-encryption
+      - ip ssh version 2
+      - ip ssh time-out 60
+      - ip ssh authentication-retries 3
+      - no ip source-route
+      - no service pad
+  tags: [security, hardening]
+
+- name: SSH-only VTY access
+  cisco.ios.ios_config:
+    lines:
+      - transport input ssh
+      - exec-timeout 15 0
+      - login authentication default
+    parents: line vty 0 15
+  tags: [security, hardening]
+
+# --------------------------------------------------------------- spanning tree
+- name: Configure spanning tree
+  cisco.ios.ios_config:
+    lines:
+      - spanning-tree mode rapid-pvst
+      - spanning-tree extend system-id
+      - spanning-tree loopguard default
+  tags: [stp]
+
+- name: Enable errdisable auto-recovery
+  cisco.ios.ios_config:
+    lines:
+      - errdisable recovery cause bpduguard
+      - errdisable recovery cause psecure-violation
+      - errdisable recovery cause link-flap
+      - errdisable recovery interval 300
+  tags: [stp, resilience]
+  # Auto-recovery matters at a site with no on-hand technician: a phone that
+  # trips port-security at 6am recovers on its own instead of waiting for a
+  # truck roll.
+
+# --------------------------------------------------------------- vlans
+- name: Ensure VLANs exist
+  cisco.ios.ios_vlans:
+    config:
+      - vlan_id: "{{ mgmt_vlan }}"
+        name: MGMT
+      - vlan_id: "{{ user_vlan }}"
+        name: USER-DATA
+      - vlan_id: "{{ voice_vlan }}"
+        name: VOICE
+    state: merged
+  when: role == 'access'
+  tags: [vlan]
+
+# --------------------------------------------------------------- edge ports
+- name: Apply edge-port baseline
+  cisco.ios.ios_config:
+    src: edge_ports.j2
+  when: role == 'access'
+  tags: [edge, ports]
+
+- name: Shut down the unused default VLAN interface
+  cisco.ios.ios_config:
+    lines:
+      - shutdown
+      - no ip address
+    parents: interface Vlan1
+  tags: [security, hygiene]

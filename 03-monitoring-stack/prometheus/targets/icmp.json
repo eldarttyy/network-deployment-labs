@@ -1,0 +1,42 @@
+[
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "kind": "gateway",
+      "device": "plu-mdf-dist01"
+    },
+    "targets": [
+      "10.20.10.2"
+    ]
+  },
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "kind": "service",
+      "device": "ntp-01"
+    },
+    "targets": [
+      "10.20.10.5"
+    ]
+  },
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "kind": "service",
+      "device": "syslog-01"
+    },
+    "targets": [
+      "10.20.10.6"
+    ]
+  },
+  {
+    "labels": {
+      "site": "INTERNET",
+      "kind": "external",
+      "device": "public-dns"
+    },
+    "targets": [
+      "1.1.1.1"
+    ]
+  }
+]

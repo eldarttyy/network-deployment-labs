@@ -1,0 +1,15 @@
+# Core — required for real-device operation.
+# The scripts run without these in --offline mode, which is how the tests run.
+netmiko>=4.3.0
+PyYAML>=6.0
+
+# NAPALM — used by scripts/napalm_facts.py for vendor-neutral fact gathering
+# and config replace/merge with automatic rollback.
+napalm>=4.1.0
+
+# Ansible — the declarative half of this project.
+ansible-core>=2.16.0
+
+# Optional: structured CLI parsing (show commands -> dicts) instead of regex.
+# ntc-templates ships the TextFSM templates netmiko uses with use_textfsm=True.
+ntc-templates>=4.0.0

@@ -1,0 +1,70 @@
+# Alertmanager routing.
+#
+# The routing tree is where you decide who gets woken up. Getting this wrong in
+# either direction is expensive: too loud and the team mutes the channel, too
+# quiet and an outage runs all night.
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.lab.local:587'
+  smtp_from: 'alerts@lab.local'
+  smtp_auth_username: 'alerts@lab.local'
+  smtp_auth_password_file: /etc/alertmanager/smtp_password
+
+route:
+  receiver: netops-email
+  # Group by device so one switch failing produces one notification listing its
+  # interfaces, not forty notifications.
+  group_by: [alertname, device]
+  group_wait: 45s          # let related alerts arrive before the first send
+  group_interval: 5m       # then batch updates to that group
+  repeat_interval: 4h      # re-nag about something still broken
+
+  routes:
+    # A device that is down produces a cascade: DeviceDown, ICMPProbeFailing,
+    # every UplinkDown on its neighbors. Suppressing the children is what
+    # inhibit_rules below is for; this route just makes sure the parent pages.
+    - matchers:
+        - severity = critical
+      receiver: netops-page
+      group_wait: 30s
+      repeat_interval: 1h
+
+    # Maintenance windows: silence by label, not by commenting out rules. A
+    # commented-out alert rule is a rule that never comes back.
+    - matchers:
+        - severity = warning
+      receiver: netops-email
+      repeat_interval: 12h
+
+inhibit_rules:
+  # If the whole device is down, do not also alert on each of its interfaces.
+  - source_matchers:
+      - alertname = DeviceDown
+    target_matchers:
+      - alertname =~ "Uplink.*|Interface.*|PoE.*|Switch.*|Temperature.*|PowerSupply.*"
+    equal: [device]
+
+  # A critical alert for a thing suppresses the warning-level alert for the
+  # same thing.
+  - source_matchers:
+      - severity = critical
+    target_matchers:
+      - severity = warning
+    equal: [alertname, device]
+
+receivers:
+  - name: netops-email
+    email_configs:
+      - to: 'netops@lab.local'
+        send_resolved: true
+
+  - name: netops-page
+    email_configs:
+      - to: 'netops-oncall@lab.local'
+        send_resolved: true
+    # Swap in your real paging integration. Keeping it as a generic webhook
+    # means this file does not hardcode a vendor.
+    webhook_configs:
+      - url: 'http://127.0.0.1:9199/page'
+        send_resolved: true

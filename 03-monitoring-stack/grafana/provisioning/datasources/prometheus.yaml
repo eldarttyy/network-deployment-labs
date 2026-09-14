@@ -1,0 +1,15 @@
+# Provisioned datasource. Clicking through the UI to add Prometheus works once
+# and is lost the moment the container is recreated. This survives.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    uid: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 30s        # must match the Prometheus scrape_interval
+      httpMethod: POST

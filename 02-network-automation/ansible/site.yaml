@@ -1,0 +1,56 @@
+---
+# Enforce the access-layer baseline across the fleet.
+#
+#   ansible-playbook site.yaml --check --diff        # show what would change
+#   ansible-playbook site.yaml --limit access        # one group
+#   ansible-playbook site.yaml --tags snmp,logging   # one concern
+#   ansible-playbook site.yaml                       # apply
+#
+# --check is honoured throughout. Nothing here is destructive; every task is
+# idempotent, so a second run reports zero changes. That property is the whole
+# point — it means "run the playbook" is a safe answer to "is the fleet right?"
+
+- name: Apply network baseline
+  hosts: all
+  gather_facts: false
+  serial: "{{ batch_size | default('100%') }}"
+  any_errors_fatal: false
+
+  pre_tasks:
+    - name: Confirm the device is reachable and we can authenticate
+      cisco.ios.ios_command:
+        commands: show version
+      register: reachability
+      changed_when: false
+      # A device that is down should not fail the whole play — record it and
+      # move on, then report at the end.
+      failed_when: false
+
+    - name: Skip the rest of the play for unreachable devices
+      ansible.builtin.meta: end_host
+      when: reachability is failed or reachability.stdout is not defined
+
+    - name: Capture pre-change config for rollback
+      cisco.ios.ios_config:
+        backup: true
+        backup_options:
+          filename: "{{ inventory_hostname }}-{{ ansible_date_time.iso8601_basic_short | default('pre') }}.cfg"
+          dir_path: "{{ playbook_dir }}/backups"
+      changed_when: false
+      tags: always
+
+  roles:
+    - role: baseline
+
+  post_tasks:
+    - name: Save running-config to startup
+      cisco.ios.ios_config:
+        save_when: modified
+      tags: always
+
+    - name: Summarize
+      ansible.builtin.debug:
+        msg: >-
+          {{ inventory_hostname }} baseline applied
+          (role={{ role }}, rack={{ rack | default('unknown') }})
+      tags: always

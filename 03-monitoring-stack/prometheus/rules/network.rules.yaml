@@ -1,0 +1,283 @@
+# Alert rules for the switch fleet.
+#
+# Design rules followed here, because an alert set nobody trusts is worse than
+# no alerting at all:
+#
+#   * Every alert has a runbook_url pointing at docs/ALERT-RESPONSE.md.
+#   * Every alert says what to DO, not just what happened.
+#   * `for:` is long enough that a 30s blip does not page. Interfaces flap.
+#   * Only two severities. `critical` means wake someone up. `warning` means
+#     look at it during the day. There is no severity that means "ignore".
+#   * Edge access ports are NOT alerted on link state. A user unplugging a
+#     laptop is not an incident, and 1,100 of those alerts a day is how a team
+#     learns to filter the whole channel to trash.
+
+groups:
+
+  # ==========================================================================
+  - name: availability
+    rules:
+
+      - alert: DeviceDown
+        expr: up{job="snmp_switches"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.device }} is not answering SNMP"
+          description: >-
+            {{ $labels.device }} ({{ $labels.instance }}) in {{ $labels.closet }}
+            has failed SNMP polling for 3 minutes. Either the device is down, the
+            management path is broken, or the SNMP community changed.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#devicedown"
+
+      # SNMP down + ICMP up is a very specific failure: the box is alive, the
+      # management plane is not. Usually a wedged agent or an ACL change.
+      - alert: DeviceSNMPDownButPingable
+        expr: |
+          up{job="snmp_switches"} == 0
+            and on (device) probe_success{job="blackbox_icmp"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} answers ping but not SNMP"
+          description: >-
+            The device is reachable at the IP layer, so this is not a link or
+            power failure. Check the SNMP community, any management ACL, and
+            whether the agent has wedged (a reload of the SNMP process fixes it;
+            confirm before reloading the box).
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#devicesnmpdownbutpingable"
+
+      - alert: DeviceRebooted
+        # sysUpTime is in hundredths of a second. 30000 = 5 minutes.
+        expr: sysUpTime{job="snmp_switches"} < 30000
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} rebooted in the last 5 minutes"
+          description: >-
+            Uptime reset. If this was not a planned change, capture
+            `show logging` and `show version | include reason` before the log
+            buffer wraps — that is the only place the reload reason survives.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#devicerebooted"
+
+      - alert: ICMPProbeFailing
+        expr: probe_success{job="blackbox_icmp"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ICMP to {{ $labels.device }} is failing"
+          description: "{{ $labels.device }} ({{ $labels.instance }}) has not answered ICMP for 2 minutes."
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#icmpprobefailing"
+
+  # ==========================================================================
+  - name: interfaces
+    rules:
+
+      # Uplinks only. The convention is that every uplink and trunk carries an
+      # ifAlias beginning with UPLINK: or TRUNK: — enforced by project 02's
+      # compliance policy, which is what makes this alert reliable.
+      - alert: UplinkDown
+        expr: ifOperStatus{ifAlias=~"(UPLINK|TRUNK):.*"} != 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Uplink down: {{ $labels.device }} {{ $labels.ifDescr }}"
+          description: >-
+            {{ $labels.ifDescr }} on {{ $labels.device }} ({{ $labels.ifAlias }})
+            is not up. If this is one leg of a port-channel the site is still
+            online but has lost its redundancy — treat as urgent, not as an
+            outage. Check the far end, then the optic, then the fiber.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#uplinkdown"
+
+      - alert: PortChannelDegraded
+        expr: |
+          count by (device, instance, ifAlias) (ifOperStatus{ifAlias=~"UPLINK:.*"} == 1)
+            < count by (device, instance, ifAlias) (ifOperStatus{ifAlias=~"UPLINK:.*"})
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} {{ $labels.ifAlias }} is running degraded"
+          description: >-
+            At least one member of this uplink bundle is down. Capacity and
+            redundancy are both reduced. This is the alert that catches a
+            failing optic before it takes the site out.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#portchanneldegraded"
+
+      - alert: InterfaceFlapping
+        # 3+ state changes in 15 minutes. ifLastChange resets are the cleanest
+        # flap signal SNMP gives you without trap collection.
+        expr: changes(ifLastChange{ifAlias=~"(UPLINK|TRUNK):.*"}[15m]) > 3
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} {{ $labels.ifDescr }} is flapping"
+          description: >-
+            More than 3 link transitions in 15 minutes. In deployment work this
+            is nearly always physical: a marginal optic, a dirty connector, a
+            patch cord seated just far enough to latch. Clean and reseat before
+            replacing anything.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#interfaceflapping"
+
+      - alert: InterfaceErrors
+        expr: interface:error_ratio:rate5m > 0.0001
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} {{ $labels.ifDescr }} has an elevated error rate"
+          description: >-
+            More than 1 error per 10,000 packets, sustained for 15 minutes.
+            On copper: bad cable, damaged jack, duplex mismatch. On fiber:
+            dirty or loose connector, or a link at the edge of its loss budget
+            (see project 05).
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#interfaceerrors"
+
+      # Discards without errors is congestion, not damage. Different fix.
+      - alert: InterfaceDiscards
+        expr: interface:discards:rate5m > 10
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} {{ $labels.ifDescr }} is discarding packets"
+          description: >-
+            Sustained discards with no matching error rate means the buffer is
+            full — a capacity or QoS problem, not a cabling one. Check
+            utilization on this interface first.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#interfacediscards"
+
+  # ==========================================================================
+  - name: capacity
+    rules:
+
+      - alert: UplinkSaturated
+        expr: interface:utilization_max:ratio{ifAlias=~"(UPLINK|TRUNK):.*"} > 0.80
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} {{ $labels.ifDescr }} is at {{ $value | humanizePercentage }} of line rate"
+          description: >-
+            Sustained above 80% for 30 minutes. 30m is deliberate: backups and
+            image pushes routinely fill an uplink for ten minutes and that is
+            not a capacity problem.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#uplinksaturated"
+
+      - alert: SwitchCPUHigh
+        expr: cpmCPUTotal5minRev > 80
+        for: 20m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} CPU at {{ $value }}% (5-min average)"
+          description: >-
+            Sustained high control-plane CPU on an access switch usually means a
+            broadcast storm, an STP recalculation loop, or something punting
+            traffic to the CPU. Check `show processes cpu sorted` and STP
+            topology-change counters.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#switchcpuhigh"
+
+      - alert: SwitchMemoryHigh
+        expr: |
+          ciscoMemoryPoolUsed / (ciscoMemoryPoolUsed + ciscoMemoryPoolFree) > 0.90
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} memory pool {{ $labels.ciscoMemoryPoolName }} is {{ $value | humanizePercentage }} used"
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#switchmemoryhigh"
+
+  # ==========================================================================
+  - name: power_and_environment
+    rules:
+
+      # See project 07 for the planning-time version of this calculation. This
+      # is the runtime version: it catches the AP someone added without asking.
+      - alert: PoEBudgetHigh
+        expr: |
+          pethMainPseConsumptionPower / (pethMainPsePower > 0) > 0.85
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} PoE budget {{ $value | humanizePercentage }} consumed"
+          description: >-
+            Above 85% of the PSE budget. The next AP or phone added to this
+            switch may not power up, and on some platforms the switch will
+            silently deny power to the lowest-priority port instead of telling
+            anyone. Run project 07's calculator against this switch before
+            adding load.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#poebudgethigh"
+
+      - alert: PoEBudgetCritical
+        expr: |
+          pethMainPseConsumptionPower / (pethMainPsePower > 0) > 0.95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.device }} PoE budget nearly exhausted ({{ $value | humanizePercentage }})"
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#poebudgethigh"
+
+      - alert: PowerSupplyFailed
+        # CISCO-ENVMON-MIB state: 1 normal, 2 warning, 3 critical, 4 shutdown,
+        # 5 notPresent, 6 notFunctioning.
+        expr: ciscoEnvMonSupplyState > 1 and ciscoEnvMonSupplyState != 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.device }} PSU {{ $labels.ciscoEnvMonSupplyStatusDescr }} is not healthy"
+          description: >-
+            A redundant switch running on one supply is a single failure away
+            from an outage. Schedule the replacement; do not treat as routine.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#powersupplyfailed"
+
+      - alert: TemperatureHigh
+        expr: ciscoEnvMonTemperatureStatusValue > 45
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} inlet temperature {{ $value }}C"
+          description: >-
+            Above 45C at the intake. Check for a blocked intake, a failed closet
+            AC unit, or hot exhaust being recirculated into the intake side of
+            the rack — see project 10's airflow notes.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#temperaturehigh"
+
+  # ==========================================================================
+  - name: monitoring_self
+    rules:
+
+      # The monitoring stack silently failing is the worst failure mode of all,
+      # because everything looks green.
+      - alert: PrometheusTargetScrapeSlow
+        expr: scrape_duration_seconds{job="snmp_switches"} > 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SNMP scrape of {{ $labels.device }} is taking {{ $value }}s"
+          description: >-
+            The scrape timeout is 25s. A device this slow to walk is about to
+            start producing gaps in every graph. Reduce the modules polled for
+            this target or raise its scrape_interval.
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#prometheustargetscrapeslow"
+
+      - alert: NoAlertsEvaluated
+        expr: increase(prometheus_rule_evaluation_failures_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus rule evaluation is failing"
+          description: "Alert rules are erroring out. Alerting is not trustworthy until this clears."
+          runbook_url: "https://github.com/USER/REPO/blob/main/03-monitoring-stack/docs/ALERT-RESPONSE.md#noalertsevaluated"

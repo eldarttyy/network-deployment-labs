@@ -1,0 +1,16 @@
+name,length_m,fiber,wavelength,connectors,splices,application,measured_db
+# Input to tools/loss_budget.py for the IDF2 backbone acceptance test.
+#   python3 tools/loss_budget.py --links logs/2025-06-12-plu-idf2-mdf-links.csv
+# connectors = MATED PAIRS, not connector ends.
+strand-01,212,OS2,1310,2,2,1000BASE-LX,0.73
+strand-02,212,OS2,1310,2,2,1000BASE-LX,0.71
+strand-03,212,OS2,1310,2,2,1000BASE-LX,0.81
+strand-04,212,OS2,1310,2,2,1000BASE-LX,0.77
+strand-05,212,OS2,1310,2,2,1000BASE-LX,1.61
+strand-06,212,OS2,1310,2,2,1000BASE-LX,0.74
+strand-07,212,OS2,1310,2,2,1000BASE-LX,0.74
+strand-08,212,OS2,1310,2,2,1000BASE-LX,0.79
+strand-09,212,OS2,1310,2,2,1000BASE-LX,0.77
+strand-10,212,OS2,1310,2,2,1000BASE-LX,0.72
+strand-11,212,OS2,1310,2,2,1000BASE-LX,0.75
+strand-12,212,OS2,1310,2,2,1000BASE-LX,0.75

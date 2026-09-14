@@ -1,0 +1,74 @@
+[
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "closet": "IDF1",
+      "rack": "IDF1-R01",
+      "role": "access",
+      "device": "plu-idf1-sw01"
+    },
+    "targets": [
+      "10.20.10.11"
+    ]
+  },
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "closet": "IDF1",
+      "rack": "IDF1-R01",
+      "role": "access",
+      "device": "plu-idf1-sw02"
+    },
+    "targets": [
+      "10.20.10.12"
+    ]
+  },
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "closet": "IDF2",
+      "rack": "IDF2-R01",
+      "role": "access",
+      "device": "plu-idf2-sw01"
+    },
+    "targets": [
+      "10.20.10.21"
+    ]
+  },
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "closet": "IDF2",
+      "rack": "IDF2-R01",
+      "role": "access",
+      "device": "plu-idf2-sw02"
+    },
+    "targets": [
+      "10.20.10.22"
+    ]
+  },
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "closet": "MDF",
+      "rack": "MDF-R01",
+      "role": "distribution",
+      "device": "plu-mdf-dist01"
+    },
+    "targets": [
+      "10.20.10.2"
+    ]
+  },
+  {
+    "labels": {
+      "site": "PLU-HQ",
+      "closet": "MDF",
+      "rack": "MDF-R02",
+      "role": "access",
+      "device": "plu-mdf-sw01"
+    },
+    "targets": [
+      "10.20.10.31"
+    ]
+  }
+]

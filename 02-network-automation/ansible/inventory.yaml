@@ -1,0 +1,42 @@
+all:
+  vars:
+    ansible_connection: ansible.netcommon.network_cli
+    ansible_network_os: cisco.ios.ios
+    ansible_user: "{{ lookup('env', 'NET_USER') }}"
+    ansible_password: "{{ lookup('env', 'NET_PASS') }}"
+    ansible_become: true
+    ansible_become_method: enable
+    ansible_become_password: "{{ lookup('env', 'NET_ENABLE') }}"
+
+    ntp_server: 10.20.10.5
+    ntp_server_2: 10.20.10.8
+    syslog_server: 10.20.10.6
+    monitoring_server: 10.20.10.9
+    tacacs_server: 10.20.10.7
+    domain_name: lab.local
+    timezone: PST
+    timezone_offset: -8
+    snmp_ro_community: "{{ lookup('env', 'ZTP_SNMP_RO') | default('PLACEHOLDER_RO', true) }}"
+
+  children:
+    access:
+      vars:
+        role: access
+        mgmt_vlan: 10
+        voice_vlan: 220
+        edge_first: 1
+        edge_last: 46
+        uplink_po: 1
+      hosts:
+        plu-idf1-sw01: { ansible_host: 10.20.10.11, user_vlan: 120, rack: IDF1-R01 }
+        plu-idf1-sw02: { ansible_host: 10.20.10.12, user_vlan: 120, rack: IDF1-R01 }
+        plu-idf2-sw01: { ansible_host: 10.20.10.21, user_vlan: 130, rack: IDF2-R01 }
+        plu-idf2-sw02: { ansible_host: 10.20.10.22, user_vlan: 130, rack: IDF2-R01 }
+        plu-mdf-sw01:  { ansible_host: 10.20.10.31, user_vlan: 140, rack: MDF-R02  }
+
+    distribution:
+      vars:
+        role: distribution
+        mgmt_vlan: 10
+      hosts:
+        plu-mdf-dist01: { ansible_host: 10.20.10.2, rack: MDF-R01 }

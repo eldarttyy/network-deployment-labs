@@ -1,0 +1,292 @@
+{
+  "uid": "net-switch-detail",
+  "title": "Network — Switch Detail",
+  "description": "Per-device drill-down. Pick a switch, see every port. This is the view you open when the fleet dashboard says one device is unhappy.",
+  "tags": ["network", "snmp"],
+  "timezone": "browser",
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-3h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "label": "Device",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(up{job=\"snmp_switches\"}, device)",
+        "refresh": 1,
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "port",
+        "label": "Port filter",
+        "type": "textbox",
+        "query": ".*",
+        "current": { "text": ".*", "value": ".*" },
+        "description": "Regex against ifDescr, e.g. TenGig|Port-channel to see uplinks only"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Uptime",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sysUpTime{device=\"$device\"} / 100", "instant": true }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "text", "value": 3600 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Ports up / total",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "device:ports_up:count{device=\"$device\"}", "legendFormat": "up", "instant": true },
+        { "refId": "B", "expr": "device:ports_total:count{device=\"$device\"}", "legendFormat": "total", "instant": true }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "orientation": "horizontal"
+      },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "PoE draw",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "pethMainPseConsumptionPower{device=\"$device\"}", "instant": true }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "text" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Port inventory",
+      "description": "ifAlias is the description configured on the port. Blank entries are ports nobody labelled — every one of them is a future troubleshooting session.",
+      "gridPos": { "h": 12, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "ifOperStatus{device=\"$device\", ifDescr=~\"$port\"}", "format": "table", "instant": true },
+        { "refId": "B", "expr": "ifHighSpeed{device=\"$device\", ifDescr=~\"$port\"}", "format": "table", "instant": true }
+      ],
+      "transformations": [
+        { "id": "joinByField", "options": { "byField": "ifIndex", "mode": "outer" } },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true, "Time 1": true, "Time 2": true,
+              "job": true, "job 1": true, "job 2": true,
+              "__name__": true, "__name__ 1": true, "__name__ 2": true,
+              "instance": true, "instance 1": true, "instance 2": true,
+              "device 1": true, "device 2": true,
+              "site 1": true, "site 2": true, "closet 1": true, "closet 2": true,
+              "rack 1": true, "rack 2": true, "role 1": true, "role 2": true,
+              "ifDescr 2": true, "ifAlias 2": true
+            },
+            "renameByName": {
+              "ifDescr 1": "port",
+              "ifAlias 1": "description",
+              "Value #A": "state",
+              "Value #B": "speed (Mb/s)"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "left", "cellOptions": { "type": "auto" }, "filterable": true } },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "state" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background", "mode": "basic" } },
+              { "id": "mappings", "value": [
+                { "type": "value", "options": {
+                  "1": { "text": "up", "color": "green", "index": 0 },
+                  "2": { "text": "down", "color": "text", "index": 1 },
+                  "7": { "text": "lowerLayerDown", "color": "orange", "index": 2 }
+                }}
+              ]},
+              { "id": "custom.width", "value": 130 }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Throughput in",
+      "description": "In and out are separate panels rather than one panel with negative values. Mirrored charts read fast and compare badly.",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(6, rate(ifHCInOctets{device=\"$device\", ifDescr=~\"$port\"}[5m]) * 8)",
+          "legendFormat": "{{ifDescr}}"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 8, "showPoints": "never" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Throughput out",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(6, rate(ifHCOutOctets{device=\"$device\", ifDescr=~\"$port\"}[5m]) * 8)",
+          "legendFormat": "{{ifDescr}}"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 8, "showPoints": "never" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Errors and discards",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "interface:errors:rate5m{device=\"$device\", ifDescr=~\"$port\"} > 0",
+          "legendFormat": "errors {{ifDescr}}"
+        },
+        {
+          "refId": "B",
+          "expr": "interface:discards:rate5m{device=\"$device\", ifDescr=~\"$port\"} > 0",
+          "legendFormat": "discards {{ifDescr}}"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never" }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "errors .*" },
+            "properties": [{ "id": "custom.lineStyle", "value": { "fill": "solid" } }]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "discards .*" },
+            "properties": [{ "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [8, 6] } }]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Link state transitions (flap detector)",
+      "description": "Counts ifOperStatus changes in a rolling 15 minutes. Anything above zero on an uplink deserves a look at the physical layer.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "changes(ifLastChange{device=\"$device\", ifDescr=~\"$port\"}[15m]) > 0",
+          "legendFormat": "{{ifDescr}}"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": { "drawStyle": "bars", "lineWidth": 1, "fillOpacity": 60, "showPoints": "never" }
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

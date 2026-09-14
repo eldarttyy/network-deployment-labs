@@ -1,0 +1,90 @@
+# Prometheus configuration for the network monitoring stack.
+#
+# The SNMP scrape pattern is the part worth understanding: Prometheus does NOT
+# speak SNMP. It scrapes snmp_exporter over HTTP and passes the device address
+# as a query parameter. The relabel block below is what makes that work.
+
+global:
+  scrape_interval: 30s          # 30s over SNMP is polite; 15s starts to hurt older gear
+  scrape_timeout: 25s           # must be < scrape_interval
+  evaluation_interval: 30s
+  external_labels:
+    site: PLU-HQ
+    monitor: net-mon-01
+
+rule_files:
+  - /etc/prometheus/rules/*.rules.yaml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+
+  # --- the stack watching itself -------------------------------------------
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: snmp_exporter_self
+    static_configs:
+      - targets: ["snmp-exporter:9116"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["172.17.0.1:9100"]
+        labels:
+          role: monitoring_host
+
+  # --- the switches ---------------------------------------------------------
+  #
+  # Targets come from file_sd (JSON on disk), not this file, so adding a switch
+  # is a file write and not a Prometheus restart. scripts/gen_targets.py writes
+  # that file from project 02's inventory, so there is exactly one source of
+  # truth for "which devices exist".
+  - job_name: snmp_switches
+    scrape_interval: 30s
+    metrics_path: /snmp
+    params:
+      module: [if_mib, cisco_device]
+      auth: [public_v2]
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/switches.json
+        refresh_interval: 60s
+    relabel_configs:
+      # __address__ starts as the device IP. Move it into the ?target= param...
+      - source_labels: [__address__]
+        target_label: __param_target
+      # ...keep a readable instance label...
+      - source_labels: [__param_target]
+        target_label: instance
+      # ...then point the actual HTTP scrape at snmp_exporter.
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+    metric_relabel_configs:
+      # ifAlias is the interface description. Dropping unlabelled ports keeps
+      # cardinality sane on 48-port switches that are half empty.
+      - source_labels: [__name__, ifAdminStatus]
+        regex: "ifHC(In|Out)Octets;2"     # 2 = down/admin-shut
+        action: drop
+
+  # --- uplink/WAN reachability ---------------------------------------------
+  # SNMP tells you the interface is up. ICMP tells you the path works. They
+  # disagree more often than you would like, and the disagreement is the signal.
+  - job_name: blackbox_icmp
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/icmp.json
+        refresh_interval: 60s
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115

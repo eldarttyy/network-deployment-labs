@@ -1,0 +1,74 @@
+# Recording rules.
+#
+# Two reasons these exist, and only two:
+#   1. The expression is used by several dashboards and alerts, and it should be
+#      written down once.
+#   2. The expression is expensive over long windows and the dashboard is slow.
+#
+# Everything else belongs in the query, not here. A pile of unused recording
+# rules is just cardinality you pay for forever.
+#
+# Label model: the `if_mib` module in snmp.yml attaches ifDescr and ifAlias to
+# every interface metric via `lookups`, so ifHCInOctets and ifHighSpeed carry
+# identical label sets and divide directly with no `on()` clause.
+
+groups:
+  - name: interface_utilization
+    interval: 30s
+    rules:
+      # Fraction of line rate, per direction.
+      #
+      # ifHCInOctets is a 64-bit counter of bytes -> *8 for bits. ifHighSpeed is
+      # in Mbit/s -> *1e6 for bits/s. The `> 0` filter drops interfaces that
+      # report speed 0 (empty SFP cages), which would otherwise yield +Inf.
+      - record: interface:utilization_in:ratio
+        expr: rate(ifHCInOctets[5m]) * 8 / (ifHighSpeed > 0) / 1000000
+
+      - record: interface:utilization_out:ratio
+        expr: rate(ifHCOutOctets[5m]) * 8 / (ifHighSpeed > 0) / 1000000
+
+      # Whichever direction is worse. This is the number you actually want when
+      # asking "is this uplink full?" — an uplink is congested if either
+      # direction is, and half-duplex thinking is how you miss it.
+      - record: interface:utilization_max:ratio
+        expr: |
+          max without (direction) (
+            label_replace(interface:utilization_in:ratio,  "direction", "in",  "", "")
+            or
+            label_replace(interface:utilization_out:ratio, "direction", "out", "", "")
+          )
+
+  - name: interface_errors
+    interval: 30s
+    rules:
+      - record: interface:errors:rate5m
+        expr: rate(ifInErrors[5m]) + rate(ifOutErrors[5m])
+
+      - record: interface:discards:rate5m
+        expr: rate(ifInDiscards[5m]) + rate(ifOutDiscards[5m])
+
+      # Errors as a fraction of packets. A raw error rate of 2/s means nothing
+      # without knowing whether the port is doing 10 pps or 500 kpps.
+      - record: interface:error_ratio:rate5m
+        expr: |
+          interface:errors:rate5m
+            / clamp_min(
+                rate(ifHCInUcastPkts[5m]) + rate(ifHCOutUcastPkts[5m]),
+                1
+              )
+
+  - name: fleet_rollups
+    interval: 1m
+    rules:
+      - record: site:devices_up:count
+        expr: sum by (site) (up{job="snmp_switches"})
+
+      - record: site:devices_total:count
+        expr: count by (site) (up{job="snmp_switches"})
+
+      # ifOperStatus is a gauge: 1 = up, 2 = down, 3 = testing, 7 = lowerLayerDown.
+      - record: device:ports_up:count
+        expr: count by (instance, device, site, closet) (ifOperStatus == 1)
+
+      - record: device:ports_total:count
+        expr: count by (instance, device, site, closet) (ifOperStatus)

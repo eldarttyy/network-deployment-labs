@@ -1,0 +1,11 @@
+cable_id,origin,destination,media,strands,length_m,pathway,installed,tested,test_report,installer,status,notes
+# PLU-HQ backbone cable schedule. Work-area runs are in the per-closet port
+# assignment files, not here.
+PLU-IDF1-R01-FP01-01 / PLU-MDF-R01-FP01-01,PLU-IDF1-R01-FP01-01,PLU-MDF-R01-FP01-01,OS2,12,145,riser conduit RC-1,2025-06-11,2025-06-12,../../05-fiber-otdr-log/logs/2025-06-12-plu-idf1-mdf.md,Northwest Cabling,in-service,strands 1-2 in service (Po1 members); 3-12 spare
+PLU-IDF2-R01-FP01-01 / PLU-MDF-R01-FP02-01,PLU-IDF2-R01-FP01-01,PLU-MDF-R01-FP02-01,OS2,12,212,riser conduit RC-1,2025-06-11,2025-06-12,../../05-fiber-otdr-log/logs/2025-06-12-plu-idf2-mdf.md,Northwest Cabling,in-service,strands 1-2 in service; strand 5 failed acceptance (0.94 dB splice) and is tagged out
+PLU-IDF2-R01-FP01-02 / PLU-MDF-R01-FP02-02,PLU-IDF2-R01-FP01-02,PLU-MDF-R01-FP02-02,OM4,12,212,riser conduit RC-1,2019-04-02,,,unknown,in-service,LEGACY: pre-dates current records. No acceptance test on file. Scheduled for OTDR at next window.
+PLU-MDF-R01-FP03-01 / DEMARC-R01-FP01-01,PLU-MDF-R01-FP03-01,DEMARC-R01-FP01-01,OS2,6,38,tray T-2 then conduit C-9,2023-09-14,2023-09-14,../../05-fiber-otdr-log/logs/2023-09-14-mdf-demarc.md,carrier,in-service,carrier handoff; orange patch cords per labeling standard section 5
+PLU-MDF-R01-SW01-Gi1/0/1 / PLU-IDF1-R01-SW01-Gi1/0/47,PLU-MDF-R01-SW01-Gi1/0/1,PLU-IDF1-R01-SW01-Gi1/0/47,OS2,2,145,riser conduit RC-1,2025-06-12,2025-06-12,../../05-fiber-otdr-log/logs/2025-06-12-plu-idf1-mdf.md,Northwest Cabling,in-service,Po1 member 1
+PLU-MDF-R01-SW01-Gi1/0/2 / PLU-IDF1-R01-SW01-Gi1/0/48,PLU-MDF-R01-SW01-Gi1/0/2,PLU-IDF1-R01-SW01-Gi1/0/48,OS2,2,145,riser conduit RC-1,2025-06-12,2025-06-12,../../05-fiber-otdr-log/logs/2025-06-12-plu-idf1-mdf.md,Northwest Cabling,in-service,Po1 member 2
+PLU-IDF2-R01-SW01-Gi1/0/48 / PLU-IDF2-R01-SW02-Gi1/0/48,PLU-IDF2-R01-SW01-Gi1/0/48,PLU-IDF2-R01-SW02-Gi1/0/48,CAT6A,,3,intra-rack,2024-03-08,,,in-house,in-service,stack interlink between the two IDF2 switches; yellow cord
+PLU-MDF-R01-PD01-C13-04 / PLU-MDF-R01-SW01-PSU1,PLU-MDF-R01-PD01-C13-04,PLU-MDF-R01-SW01-PSU1,C13,,1,intra-rack,2025-06-11,,,in-house,in-service,PSU1 on A feed; PSU2 on B feed via PD02 — both feeds documented so a PDU swap does not become an outage

@@ -1,0 +1,255 @@
+# snmp_exporter configuration.
+#
+# IMPORTANT: in a real deployment this file is GENERATED, not hand-edited. You
+# run the snmp_exporter generator against generator.yml (and the vendor MIBs) and
+# it emits a snmp.yml several thousand lines long. See generator.yml for how.
+#
+# This file is a hand-trimmed equivalent covering exactly the OIDs the dashboards
+# and alert rules in this project use. It is checked in so the stack starts with
+# no generator run, and so you can read it — the generated version is not
+# readable by a human, which makes it a bad thing to learn from.
+#
+# If you add a metric here, add the matching walk OID too. A metric definition
+# without its subtree in `walk` silently produces nothing, and that is the single
+# most common way to lose an afternoon to this exporter.
+
+auths:
+  public_v2:
+    community: public
+    version: 2
+
+  # SNMPv3 with authPriv. v2c sends the community in cleartext; on a management
+  # VLAN that is a documented, accepted risk, and off one it is a credential
+  # leak. Project 02's compliance policy is what enforces which one is in use.
+  netops_v3:
+    username: netops-mon
+    security_level: authPriv
+    password: ${SNMP_AUTH_PASSWORD}
+    auth_protocol: SHA256
+    priv_protocol: AES
+    priv_password: ${SNMP_PRIV_PASSWORD}
+    version: 3
+
+modules:
+
+  # ==========================================================================
+  # IF-MIB: interface counters, state, and descriptions. The workhorse.
+  # ==========================================================================
+  if_mib:
+    walk:
+      - 1.3.6.1.2.1.1.3        # sysUpTime
+      - 1.3.6.1.2.1.1.5        # sysName
+      - 1.3.6.1.2.1.2.2        # ifTable
+      - 1.3.6.1.2.1.31.1.1     # ifXTable (the 64-bit counters and ifAlias)
+    max_repetitions: 25        # lower this to 10 if an old switch times out
+    timeout: 5s
+    retries: 2
+
+    metrics:
+      - name: sysUpTime
+        oid: 1.3.6.1.2.1.1.3
+        type: gauge
+        help: Time since the network management portion of the system was last re-initialized, in hundredths of a second
+
+      - name: sysName
+        oid: 1.3.6.1.2.1.1.5
+        type: DisplayString
+        help: Administratively assigned name for this managed node
+
+      - name: ifIndex
+        oid: 1.3.6.1.2.1.2.2.1.1
+        type: gauge
+        indexes: [{labelname: ifIndex, type: gauge}]
+
+      - name: ifDescr
+        oid: 1.3.6.1.2.1.2.2.1.2
+        type: DisplayString
+        indexes: [{labelname: ifIndex, type: gauge}]
+
+      - name: ifType
+        oid: 1.3.6.1.2.1.2.2.1.3
+        type: gauge
+        indexes: [{labelname: ifIndex, type: gauge}]
+
+      - name: ifAdminStatus
+        oid: 1.3.6.1.2.1.2.2.1.7
+        type: gauge
+        help: "1 up, 2 down, 3 testing"
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: &iflookup
+          - labels: [ifIndex]
+            labelname: ifDescr
+            oid: 1.3.6.1.2.1.2.2.1.2
+            type: DisplayString
+          - labels: [ifIndex]
+            labelname: ifAlias
+            oid: 1.3.6.1.2.1.31.1.1.1.18
+            type: DisplayString
+
+      - name: ifOperStatus
+        oid: 1.3.6.1.2.1.2.2.1.8
+        type: gauge
+        help: "1 up, 2 down, 3 testing, 4 unknown, 5 dormant, 6 notPresent, 7 lowerLayerDown"
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifLastChange
+        oid: 1.3.6.1.2.1.2.2.1.9
+        type: gauge
+        help: sysUpTime at the last change of ifOperStatus — the flap detector
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifInDiscards
+        oid: 1.3.6.1.2.1.2.2.1.13
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifInErrors
+        oid: 1.3.6.1.2.1.2.2.1.14
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifOutDiscards
+        oid: 1.3.6.1.2.1.2.2.1.19
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifOutErrors
+        oid: 1.3.6.1.2.1.2.2.1.20
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      # --- ifXTable: always prefer the HC (64-bit) counters. The 32-bit
+      # ifInOctets wraps in under 6 minutes on a saturated 10G link, which makes
+      # every graph built on it quietly wrong.
+      - name: ifName
+        oid: 1.3.6.1.2.1.31.1.1.1.1
+        type: DisplayString
+        indexes: [{labelname: ifIndex, type: gauge}]
+
+      - name: ifHCInOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.6
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifHCInUcastPkts
+        oid: 1.3.6.1.2.1.31.1.1.1.7
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifHCOutOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.10
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifHCOutUcastPkts
+        oid: 1.3.6.1.2.1.31.1.1.1.11
+        type: counter
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifHighSpeed
+        oid: 1.3.6.1.2.1.31.1.1.1.15
+        type: gauge
+        help: Interface speed in Mbit/s — the denominator for every utilization graph
+        indexes: [{labelname: ifIndex, type: gauge}]
+        lookups: *iflookup
+
+      - name: ifAlias
+        oid: 1.3.6.1.2.1.31.1.1.1.18
+        type: DisplayString
+        help: The interface description. This is why labeling discipline pays off.
+        indexes: [{labelname: ifIndex, type: gauge}]
+
+  # ==========================================================================
+  # Cisco device health + PoE.
+  # ==========================================================================
+  cisco_device:
+    walk:
+      - 1.3.6.1.4.1.9.9.109.1.1.1   # cpmCPUTotalTable
+      - 1.3.6.1.4.1.9.9.48.1.1.1    # ciscoMemoryPoolTable
+      - 1.3.6.1.4.1.9.9.13.1.3      # ciscoEnvMonTemperatureStatusTable
+      - 1.3.6.1.4.1.9.9.13.1.5      # ciscoEnvMonSupplyStatusTable
+      - 1.3.6.1.2.1.105.1.3.1       # pethMainPseTable (standard PoE MIB)
+    max_repetitions: 20
+    timeout: 5s
+    retries: 2
+
+    metrics:
+      - name: cpmCPUTotal1minRev
+        oid: 1.3.6.1.4.1.9.9.109.1.1.1.1.7
+        type: gauge
+        help: CPU busy percentage over the last minute
+        indexes: [{labelname: cpmCPUTotalIndex, type: gauge}]
+
+      - name: cpmCPUTotal5minRev
+        oid: 1.3.6.1.4.1.9.9.109.1.1.1.1.8
+        type: gauge
+        help: CPU busy percentage over the last 5 minutes — alert on this one, not the 1min
+        indexes: [{labelname: cpmCPUTotalIndex, type: gauge}]
+
+      - name: ciscoMemoryPoolUsed
+        oid: 1.3.6.1.4.1.9.9.48.1.1.1.5
+        type: gauge
+        indexes: [{labelname: ciscoMemoryPoolType, type: gauge}]
+        lookups: &memlookup
+          - labels: [ciscoMemoryPoolType]
+            labelname: ciscoMemoryPoolName
+            oid: 1.3.6.1.4.1.9.9.48.1.1.1.2
+            type: DisplayString
+
+      - name: ciscoMemoryPoolFree
+        oid: 1.3.6.1.4.1.9.9.48.1.1.1.6
+        type: gauge
+        indexes: [{labelname: ciscoMemoryPoolType, type: gauge}]
+        lookups: *memlookup
+
+      - name: ciscoEnvMonTemperatureStatusValue
+        oid: 1.3.6.1.4.1.9.9.13.1.3.1.3
+        type: gauge
+        help: Temperature in degrees Celsius
+        indexes: [{labelname: ciscoEnvMonTemperatureStatusIndex, type: gauge}]
+        lookups:
+          - labels: [ciscoEnvMonTemperatureStatusIndex]
+            labelname: ciscoEnvMonTemperatureStatusDescr
+            oid: 1.3.6.1.4.1.9.9.13.1.3.1.2
+            type: DisplayString
+
+      - name: ciscoEnvMonSupplyState
+        oid: 1.3.6.1.4.1.9.9.13.1.5.1.3
+        type: gauge
+        help: "1 normal, 2 warning, 3 critical, 4 shutdown, 5 notPresent, 6 notFunctioning"
+        indexes: [{labelname: ciscoEnvMonSupplyStatusIndex, type: gauge}]
+        lookups:
+          - labels: [ciscoEnvMonSupplyStatusIndex]
+            labelname: ciscoEnvMonSupplyStatusDescr
+            oid: 1.3.6.1.4.1.9.9.13.1.5.1.2
+            type: DisplayString
+
+      # POWER-ETHERNET-MIB is standard and works across vendors, unlike the
+      # Cisco-specific PoE tables. Prefer it.
+      - name: pethMainPsePower
+        oid: 1.3.6.1.2.1.105.1.3.1.1.2
+        type: gauge
+        help: Nominal PSE power budget in watts
+        indexes: [{labelname: pethMainPseGroupIndex, type: gauge}]
+
+      - name: pethMainPseOperStatus
+        oid: 1.3.6.1.2.1.105.1.3.1.1.3
+        type: gauge
+        help: "1 on, 2 off, 3 faulty"
+        indexes: [{labelname: pethMainPseGroupIndex, type: gauge}]
+
+      - name: pethMainPseConsumptionPower
+        oid: 1.3.6.1.2.1.105.1.3.1.1.4
+        type: gauge
+        help: Measured PSE power draw in watts
+        indexes: [{labelname: pethMainPseGroupIndex, type: gauge}]

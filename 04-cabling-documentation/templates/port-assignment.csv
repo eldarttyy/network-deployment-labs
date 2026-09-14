@@ -1,0 +1,19 @@
+site,space,rack,panel,panel_port,outlet_id,room,media,switch,switch_port,role,vlan,patch_color,status,description,last_verified,notes
+# One row per PATCH PANEL PORT — including the unused ones. A row that says a
+# port exists and is unused is information. A missing row is ambiguous between
+# "unused" and "nobody looked", and the two lead to very different decisions.
+#
+# Column notes:
+#   outlet_id      what is printed on the faceplate at the far end; equals
+#                  <space>-<panel>-<panel_port> per the labeling standard
+#   media          CAT6, CAT6A, OM4, OS2
+#   switch_port    full IOS name (GigabitEthernet1/0/14), not "14" or "g14"
+#   role           UPLINK TRUNK AP PHONE USER SRV MGMT SPARE RSVD
+#   status         in-service | spare | reserved | decommissioned | unknown
+#   description    must match the description on the switch port, exactly
+#   last_verified  ISO date this row was confirmed against the physical layer
+#   notes          free text. Say what you actually know, including "not traced".
+#
+# Delete these comment lines in a real file — or keep them, tools/validate_records.py
+# skips lines beginning with #.
+PLU,IDF1,R01,PP01,01,IDF1-PP01-01,Rm1001,CAT6,plu-idf1-sw01,GigabitEthernet1/0/1,USER,120,blue,in-service,USER:IDF1-PP01-01 Rm1001 data+voice,2026-07-22,

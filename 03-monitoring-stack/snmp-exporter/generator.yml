@@ -1,0 +1,80 @@
+# Input to the snmp_exporter generator. This is the file you edit; snmp.yml is
+# the output you ship.
+#
+# Why bother, when snmp.yml is already checked in? Because the moment you need an
+# OID that is not in the trimmed file, hand-editing stops scaling — you need the
+# real MIBs resolved, index types inferred, and enums expanded. That is what the
+# generator does.
+#
+#   # one-time: fetch the MIBs (vendor MIBs are not redistributable, so this
+#   # pulls them from Cisco's public MIB server)
+#   docker run --rm -v "$PWD:/opt/" prom/snmp-generator:v0.26.0 generate \
+#       -m /opt/mibs -g /opt/generator.yml -o /opt/snmp.yml
+#
+# Put MIB files in ./mibs/ first. `mibs/` is gitignored: vendor MIBs have
+# licenses, and a repo is not a redistribution channel.
+
+auths:
+  public_v2:
+    community: public
+    version: 2
+
+modules:
+
+  if_mib:
+    walk:
+      - sysUpTime
+      - sysName
+      - interfaces
+      - ifXTable
+    lookups:
+      - source_indexes: [ifIndex]
+        lookup: ifAlias
+      - source_indexes: [ifIndex]
+        lookup: ifDescr
+    overrides:
+      ifAlias:
+        ignore: true          # exported as a label, not as its own metric
+      ifDescr:
+        ignore: true
+      ifType:
+        type: EnumAsInfo      # 6=ethernetCsmacd, 161=ieee8023adLag, ...
+
+  cisco_device:
+    walk:
+      - cpmCPUTotalTable
+      - ciscoMemoryPoolTable
+      - ciscoEnvMonTemperatureStatusTable
+      - ciscoEnvMonSupplyStatusTable
+      - pethMainPseTable
+      - pethPsePortTable
+    lookups:
+      - source_indexes: [ciscoMemoryPoolType]
+        lookup: ciscoMemoryPoolName
+      - source_indexes: [ciscoEnvMonSupplyStatusIndex]
+        lookup: ciscoEnvMonSupplyStatusDescr
+      - source_indexes: [ciscoEnvMonTemperatureStatusIndex]
+        lookup: ciscoEnvMonTemperatureStatusDescr
+    overrides:
+      ciscoMemoryPoolName:
+        ignore: true
+      ciscoEnvMonSupplyStatusDescr:
+        ignore: true
+      ciscoEnvMonTemperatureStatusDescr:
+        ignore: true
+
+  # Optics. Only worth polling on uplinks, and only on platforms that support
+  # the transceiver DOM tables — but when a fiber link starts erroring, the Rx
+  # power trend is the single most useful graph you can have, because it tells
+  # you whether the problem is degrading or was always marginal.
+  cisco_optics:
+    walk:
+      - entPhysicalTable
+      - entSensorValueTable
+      - entSensorThresholdTable
+    lookups:
+      - source_indexes: [entPhysicalIndex]
+        lookup: entPhysicalName
+    overrides:
+      entPhysicalName:
+        ignore: true

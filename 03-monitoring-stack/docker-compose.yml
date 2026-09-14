@@ -1,0 +1,105 @@
+# Linux-based network monitoring stack.
+#
+#   snmp_exporter  polls the switches over SNMP and translates OIDs to metrics
+#   prometheus     scrapes snmp_exporter, stores the series, evaluates alert rules
+#   alertmanager   deduplicates alerts and routes them to email/Slack/webhook
+#   grafana        draws it
+#   node_exporter  monitors the monitoring host itself (a blind monitor is worse than none)
+#
+# Start:  docker compose up -d
+# Stop:   docker compose down          (volumes survive)
+# Nuke:   docker compose down -v       (deletes all history)
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: prometheus
+    restart: unless-stopped
+    user: "65534:65534"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # 90d of 30s samples for ~50 devices is a few GB. Size the disk before raising it.
+      - --storage.tsdb.retention.time=90d
+      - --web.enable-lifecycle          # POST /-/reload instead of restarting
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - snmp-exporter
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "9093:9093"
+
+  snmp-exporter:
+    image: prom/snmp-exporter:v0.26.0
+    container_name: snmp-exporter
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/snmp_exporter/snmp.yml
+    volumes:
+      - ./snmp-exporter:/etc/snmp_exporter:ro
+    ports:
+      # Bound to localhost: the SNMP community lives in this config, and
+      # /snmp?target=... will happily poll anything you name.
+      - "127.0.0.1:9116:9116"
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: blackbox-exporter
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/blackbox/blackbox.yml
+    volumes:
+      - ./blackbox:/etc/blackbox:ro
+    # ICMP from inside a container needs the raw-socket capability.
+    cap_add:
+      - NET_RAW
+    ports:
+      - "127.0.0.1:9115:9115"
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.1
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro,rslave
+    pid: host
+    network_mode: host
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_INSTALL_PLUGINS: ""
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:

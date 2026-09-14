@@ -1,0 +1,6 @@
+serial,mac,hostname,mgmt_ip,mgmt_mask,mgmt_gw,site,rack,role,mgmt_vlan,user_vlan,voice_vlan,uplink_po,uplink_ports,ntp_server,syslog_server,snmp_location
+FOC2447L0AB,00:1a:2b:3c:4d:01,plu-idf1-sw01,10.20.10.11,255.255.255.0,10.20.10.1,PLU-HQ,IDF1-R01,access,10,120,220,1,GigabitEthernet1/0/47 GigabitEthernet1/0/48,10.20.10.5,10.20.10.6,"PLU-HQ IDF1 Rack01 U38"
+FOC2447L0AC,00:1a:2b:3c:4d:02,plu-idf1-sw02,10.20.10.12,255.255.255.0,10.20.10.1,PLU-HQ,IDF1-R01,access,10,120,220,1,GigabitEthernet1/0/47 GigabitEthernet1/0/48,10.20.10.5,10.20.10.6,"PLU-HQ IDF1 Rack01 U36"
+FOC2447L0AD,00:1a:2b:3c:4d:03,plu-idf2-sw01,10.20.10.21,255.255.255.0,10.20.10.1,PLU-HQ,IDF2-R01,access,10,130,220,1,GigabitEthernet1/0/47 GigabitEthernet1/0/48,10.20.10.5,10.20.10.6,"PLU-HQ IDF2 Rack01 U38"
+JPE2312X0ZZ,00:1a:2b:3c:4d:04,plu-idf2-sw02,10.20.10.22,255.255.255.0,10.20.10.1,PLU-HQ,IDF2-R01,access,10,130,220,1,GigabitEthernet1/0/47 GigabitEthernet1/0/48,10.20.10.5,10.20.10.6,"PLU-HQ IDF2 Rack01 U36"
+FOC2501M1BA,00:1a:2b:3c:4d:05,plu-mdf-sw01,10.20.10.31,255.255.255.0,10.20.10.1,PLU-HQ,MDF-R02,access,10,140,220,1,GigabitEthernet1/0/47 GigabitEthernet1/0/48,10.20.10.5,10.20.10.6,"PLU-HQ MDF Rack02 U40"

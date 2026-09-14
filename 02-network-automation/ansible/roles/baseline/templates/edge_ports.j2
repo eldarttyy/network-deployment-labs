@@ -1,0 +1,28 @@
+{# Edge-port baseline, rendered per switch from inventory vars.
+
+   Generating an explicit `interface range` block rather than looping in Ansible
+   keeps this to one config transaction per switch instead of 46, which turns a
+   ~4 minute play into a ~4 second one on a 48-port access switch. #}
+interface range GigabitEthernet1/0/{{ edge_first }} - {{ edge_last }}
+ description ACCESS - DATA+VOICE
+ switchport mode access
+ switchport access vlan {{ user_vlan }}
+ switchport voice vlan {{ voice_vlan }}
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ switchport port-security aging type inactivity
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ storm-control action trap
+ power inline auto
+ auto qos voip cisco-phone
+!
+interface Port-channel{{ uplink_po }}
+ description UPLINK TO DISTRIBUTION
+ switchport mode trunk
+ switchport trunk allowed vlan {{ mgmt_vlan }},{{ user_vlan }},{{ voice_vlan }}
+ spanning-tree guard root
+!

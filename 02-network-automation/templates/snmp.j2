@@ -1,0 +1,14 @@
+! Standardize SNMP across the fleet.
+! Rendered per-device by push_config.py from inventory vars.
+!
+! This is the canonical example of what this tool is for: a small, additive,
+! idempotent change that has to land identically on every device and be provable
+! afterwards. Re-running it is a no-op.
+!
+snmp-server location {{rack}}
+snmp-server contact netops@lab.local
+snmp-server host {{monitoring_server}} version 2c PLU-RO-2026
+snmp-server enable traps snmp linkdown linkup coldstart warmstart
+snmp-server enable traps envmon fan shutdown supply temperature
+snmp-server enable traps port-security
+snmp-server ifindex persist

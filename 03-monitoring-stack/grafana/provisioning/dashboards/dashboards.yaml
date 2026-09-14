@@ -1,0 +1,15 @@
+apiVersion: 1
+
+providers:
+  - name: 'network'
+    orgId: 1
+    folder: 'Network'
+    type: file
+    disableDeletion: true
+    # Dashboards live in git as JSON, not in Grafana's sqlite. Edit in the UI to
+    # experiment, then export the JSON back into grafana/dashboards/ to keep it.
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

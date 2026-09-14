@@ -1,0 +1,197 @@
+name: PLU access-layer baseline v1.2
+description: >
+  Post-deployment compliance policy. Every rule here exists because its absence
+  caused a real class of incident: unauthenticated access, a loop from an
+  unguarded edge port, an unreachable device after a change, or an audit finding.
+
+rules:
+  # ---------------------------------------------------------------- security
+  - name: AAA is configured
+    type: must_contain
+    severity: critical
+    applies_to: [all]
+    lines:
+      - "aaa new-model"
+      - "aaa authentication login default"
+    remediation: |
+      aaa new-model
+      aaa authentication login default group TACGRP local
+
+  - name: SSH only on VTY lines
+    type: must_contain
+    severity: critical
+    applies_to: [all]
+    regex: true
+    lines:
+      - "^ transport input ssh$"
+      - "^ip ssh version 2$"
+
+  - name: Telnet is disabled
+    type: must_not_contain
+    severity: critical
+    applies_to: [all]
+    regex: true
+    lines:
+      - "^ transport input telnet"
+      - "^ transport input all"
+
+  - name: HTTP server disabled
+    type: must_contain
+    severity: high
+    applies_to: [all]
+    lines:
+      - "no ip http server"
+      - "no ip http secure-server"
+
+  - name: No default SNMP communities
+    type: must_not_contain
+    severity: critical
+    applies_to: [all]
+    regex: true
+    lines:
+      - "snmp-server community (public|private)\\b"
+    remediation: "no snmp-server community public"
+
+  - name: Password encryption enabled
+    type: must_contain
+    severity: medium
+    applies_to: [all]
+    lines: ["service password-encryption"]
+
+  # ------------------------------------------------------------ manageability
+  - name: Syslog to the central collector
+    type: must_contain
+    severity: high
+    applies_to: [all]
+    lines:
+      - "logging host {{syslog_server}}"
+      - "logging trap informational"
+
+  - name: NTP configured
+    type: must_contain
+    severity: high
+    applies_to: [all]
+    lines: ["ntp server {{ntp_server}}"]
+    remediation: "ntp server {{ntp_server}} prefer"
+
+  - name: SNMP monitoring reachable
+    type: must_contain
+    severity: medium
+    applies_to: [all]
+    regex: true
+    lines:
+      - "snmp-server host {{monitoring_server}}"
+      - "snmp-server location \\S+"
+      - "snmp-server ifindex persist"
+
+  - name: Timestamps on logs
+    type: must_contain
+    severity: low
+    applies_to: [all]
+    lines: ["service timestamps log datetime msec"]
+
+  # -------------------------------------------------------------- resilience
+  - name: Rapid PVST with loopguard
+    type: must_contain
+    severity: high
+    applies_to: [access, distribution]
+    lines:
+      - "spanning-tree mode rapid-pvst"
+      - "spanning-tree loopguard default"
+
+  - name: Errdisable auto-recovery
+    type: must_contain
+    severity: medium
+    applies_to: [access]
+    lines:
+      - "errdisable recovery cause bpduguard"
+      - "errdisable recovery cause psecure-violation"
+
+  # ------------------------------------------------------------ edge ports
+  - name: Edge ports have portfast and BPDU guard
+    type: interface
+    severity: high
+    applies_to: [access]
+    interface_pattern: "^(GigabitEthernet|TenGigabitEthernet)1/0/([1-9]|[1-3][0-9]|4[0-6])$"
+    exclude_pattern: "switchport mode trunk|channel-group"
+    require_match: true
+    must_contain:
+      - "spanning-tree portfast"
+      - "spanning-tree bpduguard enable"
+
+  - name: Edge ports have port-security
+    type: interface
+    severity: medium
+    applies_to: [access]
+    interface_pattern: "^GigabitEthernet1/0/([1-9]|[1-3][0-9]|4[0-6])$"
+    exclude_pattern: "switchport mode trunk|channel-group"
+    must_contain:
+      - "switchport port-security"
+
+  - name: Edge ports have storm control
+    type: interface
+    severity: medium
+    applies_to: [access]
+    interface_pattern: "^GigabitEthernet1/0/([1-9]|[1-3][0-9]|4[0-6])$"
+    exclude_pattern: "switchport mode trunk|channel-group"
+    must_contain:
+      - "storm-control broadcast"
+
+  - name: Voice VLAN present on edge ports
+    type: interface
+    severity: low
+    applies_to: [access]
+    interface_pattern: "^GigabitEthernet1/0/([1-9]|[1-3][0-9]|4[0-6])$"
+    exclude_pattern: "switchport mode trunk|channel-group"
+    must_contain:
+      - "switchport voice vlan {{voice_vlan}}"
+
+  - name: Uplinks have root guard
+    type: interface
+    severity: high
+    applies_to: [access]
+    interface_pattern: "^Port-channel[0-9]+$"
+    must_contain:
+      - "spanning-tree guard root"
+
+  # ------------------------------------------------------- documentation
+  #
+  # These enforce project 04's labeling standard in the running-config. They are
+  # here rather than in a document because a naming convention nobody checks is
+  # a naming convention nobody follows — and two other things depend on it:
+  # project 03's UplinkDown alert matches ifAlias on the UPLINK:/TRUNK: prefix,
+  # and project 09's remote-hands procedure has the technician read a port
+  # description back to confirm they are touching the right port.
+
+  - name: Interface descriptions follow the labeling standard
+    type: interface
+    severity: low
+    applies_to: [access]
+    regex: true
+    interface_pattern: "^GigabitEthernet1/0/([1-9]|[1-3][0-9]|4[0-8])$"
+    must_contain:
+      - "^description (UPLINK|TRUNK|AP|PHONE|USER|SRV|MGMT|SPARE|RSVD):"
+    remediation: |
+      ! see 04-cabling-documentation/standards/LABELING-STANDARD.md section 3
+      ! description <ROLE>:<far-end identifier> <free text>
+      description USER:IDF2-PP02-NN Rm####
+
+  - name: Uplinks are described as uplinks
+    type: interface
+    severity: medium
+    applies_to: [access]
+    regex: true
+    interface_pattern: "^Port-channel[0-9]+$"
+    must_contain:
+      - "^description UPLINK:"
+    remediation: "description UPLINK:<far-end device>-<far-end port>"
+
+  # ------------------------------------------------------------- hygiene
+  - name: No interfaces left in default state on a deployed switch
+    type: must_not_contain
+    severity: low
+    applies_to: [new_deployment]
+    regex: true
+    lines:
+      - "^interface Vlan1\\n no shutdown"
+    remediation: "interface Vlan1\n shutdown"

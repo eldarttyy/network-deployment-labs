@@ -1,0 +1,32 @@
+model,psu_model,psu_count,psu_mode,poe_available_w,poe_ports,max_class,notes
+# PSE budget by switch and power supply configuration.
+#
+# The number that matters is poe_available_w, and it is NOT the PSU wattage.
+# A 715 W supply does not give you 715 W of PoE — the switch itself needs a few
+# hundred watts to run, and what is left over is the PoE budget.
+#
+# psu_mode:
+#   combined   both supplies contribute. More budget, no redundancy: losing one
+#              supply drops the budget below the load and ports go dark.
+#   redundant  budget is that of a single supply. Losing one changes nothing.
+#
+# The combined-vs-redundant choice is the most consequential line in this file
+# and it is usually made by accident, by whoever racked the switch. See the
+# README.
+#
+# Verify against the current datasheet. These figures are typical published
+# values for planning; the exact numbers move between software releases.
+C9300-24P,PWR-C1-715WAC,1,single,437,24,4,715W supply; 24-port PoE+
+C9300-24P,PWR-C1-715WAC,2,redundant,437,24,4,no extra budget - full redundancy
+C9300-24P,PWR-C1-715WAC,2,combined,1010,24,4,more budget than the ports can use
+C9300-48P,PWR-C1-715WAC,1,single,437,48,4,"437W over 48 PoE+ ports = 9.1 W/port average. Cannot power 48 class-4 APs."
+C9300-48P,PWR-C1-715WAC,2,redundant,437,48,4,redundant but still only 437W
+C9300-48P,PWR-C1-715WAC,2,combined,1010,48,4,
+C9300-48P,PWR-C1-1100WAC,1,single,822,48,4,
+C9300-48P,PWR-C1-1100WAC,2,redundant,822,48,4,the sane default for a full AP deployment
+C9300-48P,PWR-C1-1100WAC,2,combined,1800,48,4,
+C9300-48U,PWR-C1-1100WAC,2,redundant,822,48,4,UPOE - Type 3 capable on some SKUs
+C9300-48U,PWR-C1-1900WAC,2,redundant,1590,48,6,UPOE with 1900W supplies
+C9200-48P,PWR-C5-600WAC,1,single,370,48,4,
+C9200-48P,PWR-C5-1000WAC,1,single,740,48,4,
+C9200-48P,PWR-C5-1000WAC,2,redundant,740,48,4,

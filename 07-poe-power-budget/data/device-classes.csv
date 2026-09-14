@@ -1,0 +1,38 @@
+device_type,standard,class,pse_allocated_w,pd_max_w,typical_draw_w,notes
+# Powered-device reference.
+#
+# Three different power numbers per device, and confusing them is how a PoE
+# deployment goes wrong:
+#
+#   pse_allocated_w  what the SWITCH reserves from its budget for this class.
+#                    This is the number that fills up the budget, and by default
+#                    a switch reserves the full class maximum whether the device
+#                    draws it or not.
+#   pd_max_w         the most the DEVICE can draw at its end of the cable. Lower
+#                    than pse_allocated_w because up to ~2.5 W is lost in 100 m
+#                    of cable, and the standard requires the PSE to cover it.
+#   typical_draw_w   what it actually pulls in service. Useful for sizing the
+#                    upstream UPS and the closet's cooling; useless for deciding
+#                    whether the next device will power up.
+#
+# Plan against pse_allocated_w. Size the UPS against typical_draw_w. Never mix
+# them up: a switch with 400 W of "spare" measured draw can still refuse to
+# power the next AP, because the budget is allocated, not measured.
+#
+# Verify against the current datasheet before committing to an order. Vendors
+# revise power draw between hardware revisions of the same model number.
+IP Phone 8841,802.3af,2,7.0,6.49,6.3,Cisco 8841 desk phone
+IP Phone 8845,802.3af,3,15.4,12.95,9.4,video-capable desk phone
+IP Phone 7841,802.3af,1,4.0,3.84,3.5,entry-level desk phone
+IP Phone 8851,802.3af,3,15.4,12.95,10.2,adds USB and sidecar support
+AIR-AP2802I,802.3at,4,30.0,25.5,15.4,dual-radio 802.11ac Wave 2 AP
+AIR-AP3802I,802.3at,4,30.0,25.5,18.2,4x4 AP; runs degraded on 802.3af
+C9120AXI,802.3at,4,30.0,25.5,19.5,Wi-Fi 6 AP
+C9130AXI,802.3bt-T3,6,60.0,51.0,28.0,Wi-Fi 6 8x8; needs bt for full function
+Camera-Fixed,802.3af,3,15.4,12.95,8.0,fixed-dome IP camera
+Camera-PTZ,802.3at,4,30.0,25.5,22.0,PTZ with heater off
+Camera-PTZ-Heated,802.3bt-T3,6,60.0,51.0,45.0,PTZ with heater; draw is seasonal
+Access-Control-Reader,802.3af,1,4.0,3.84,2.8,door reader
+Wireless-Bridge,802.3at,4,30.0,25.5,14.0,outdoor bridge
+Digital-Signage,802.3bt-T3,5,45.0,40.0,32.0,PoE display
+Laptop-Dock,802.3bt-T4,8,90.0,71.3,55.0,PoE dock; check the switch supports Type 4

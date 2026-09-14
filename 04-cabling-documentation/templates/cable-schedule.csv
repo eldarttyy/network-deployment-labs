@@ -1,0 +1,18 @@
+cable_id,origin,destination,media,strands,length_m,pathway,installed,tested,test_report,installer,status,notes
+# One row per BACKBONE or INTER-RACK cable. Work-area runs live in the port
+# assignment file; putting them here too creates a second source of truth that
+# will disagree with the first within a month.
+#
+# Column notes:
+#   cable_id     "<origin> / <destination>" — the same string printed on both ends
+#   media        OS2, OM4, CAT6A, CAT6
+#   strands      fiber strand count in the cable (not the count in use)
+#   length_m     as installed, including slack. Matters for the loss budget in project 05.
+#   pathway      the physical route: tray, conduit, riser, J-hook
+#   tested       ISO date of acceptance testing, blank if untested
+#   test_report  path to the certification/OTDR report — see project 05
+#   status       in-service | spare | reserved | decommissioned | damaged
+#
+# A run with no test_report is a run nobody has proven works. It may carry
+# traffic today; that is not the same thing, and the difference shows up at 2am.
+PLU-IDF1-R01-FP01-01 / PLU-MDF-R01-FP01-01,PLU-IDF1-R01-FP01-01,PLU-MDF-R01-FP01-01,OS2,12,145,riser conduit RC-1,2025-06-11,2025-06-12,../05-fiber-otdr-log/logs/2025-06-12-plu-idf1-mdf.md,Northwest Cabling,in-service,strands 1-2 in service; 3-12 spare

@@ -1,0 +1,575 @@
+Building configuration...
+
+Current configuration : 9214 bytes
+!
+! Last configuration change at 09:14:22 PST Mon Jul 20 2026 by netops
+!
+version 17.9
+service timestamps debug datetime msec localtime show-timezone
+service timestamps log datetime msec localtime show-timezone
+service password-encryption
+!
+hostname plu-idf2-sw02
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+username breakglass privilege 15 secret 9 $9$abcdefghijklmn
+!
+no ip domain-lookup
+ip domain-name lab.local
+!
+vlan 10
+ name MGMT
+vlan 130
+ name USER-DATA
+vlan 220
+ name VOICE
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+errdisable recovery cause bpduguard
+errdisable recovery cause psecure-violation
+errdisable recovery cause link-flap
+errdisable recovery interval 300
+!
+interface GigabitEthernet1/0/1
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/2
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/3
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/4
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/5
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/6
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/7
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/8
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/9
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/10
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/11
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/12
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/13
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/14
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/15
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/16
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/17
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/18
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/19
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/20
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/21
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/22
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/23
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/24
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ spanning-tree portfast
+ power inline auto
+!
+interface GigabitEthernet1/0/25
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/26
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/27
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/28
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/29
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/30
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/31
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/32
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/33
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/34
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/35
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/36
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/37
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/38
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/39
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/40
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/41
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/42
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/43
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/44
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/45
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/46
+ description ACCESS - DATA+VOICE
+ switchport access vlan 130
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/47
+ description UPLINK MEMBER - Po1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,130,220
+ channel-group 1 mode active
+!
+interface GigabitEthernet1/0/48
+ description UPLINK MEMBER - Po1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,130,220
+ channel-group 1 mode active
+!
+interface Port-channel1
+ description UPLINK TO DISTRIBUTION
+ switchport mode trunk
+ switchport trunk allowed vlan 10,130,220
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ description MGMT SVI - plu-idf2-sw02
+ ip address 10.20.10.22 255.255.255.0
+!
+ip default-gateway 10.20.10.1
+ip route 0.0.0.0 0.0.0.0 10.20.10.1
+ip http server
+no ip http secure-server
+!
+ip ssh version 2
+ip ssh time-out 60
+!
+ip access-list standard SNMP-ACL
+ permit 10.20.10.9
+ deny   any log
+!
+logging buffered 32768 informational
+no logging console
+!
+clock timezone PST -8 0
+clock summer-time PDT recurring
+!
+snmp-server community public RO SNMP-ACL
+snmp-server location PLU-HQ IDF2 Rack01 U36
+snmp-server contact netops@lab.local
+snmp-server host 10.20.10.9 version 2c public
+snmp-server enable traps snmp linkdown linkup coldstart warmstart
+snmp-server enable traps envmon fan shutdown supply temperature
+snmp-server enable traps power-ethernet group 1
+!
+lldp run
+no cdp run
+!
+line con 0
+ exec-timeout 15 0
+ logging synchronous
+line vty 0 15
+ exec-timeout 15 0
+ transport input all
+!
+end

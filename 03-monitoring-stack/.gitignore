@@ -1,0 +1,6 @@
+.env
+alertmanager/smtp_password
+
+# Vendor MIBs are licensed and are not redistributable. Fetch them locally for
+# the snmp_exporter generator; do not commit them.
+snmp-exporter/mibs/

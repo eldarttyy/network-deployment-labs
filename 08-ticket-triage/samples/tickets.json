@@ -1,0 +1,126 @@
+[
+  {
+    "id": "TKT-1001",
+    "summary": "No link light on jack IDF2-PP02-14 in room 2140",
+    "description": "User reports the wall jack has been dead since this morning. Only affects this one desk; they are working from the conference room in the meantime.",
+    "reporter": "jsmith@plu.example",
+    "source": "user",
+    "created": "2026-07-22T08:14:00-07:00"
+  },
+  {
+    "id": "TKT-1002",
+    "summary": "Whole 2nd floor is down - nobody can get on the network",
+    "description": "Started around 09:05. Everyone on the 2nd floor reports no connectivity, wired and wireless. Phones are dead too.",
+    "reporter": "ktran@plu.example",
+    "source": "phone",
+    "created": "2026-07-22T09:07:00-07:00"
+  },
+  {
+    "id": "TKT-1003",
+    "summary": "[FIRING:1] DeviceDown plu-idf2-sw01 (PLU-HQ IDF2)",
+    "description": "Alert: DeviceDown\nSeverity: critical\nplu-idf2-sw01 (10.20.10.21) in IDF2 has failed SNMP polling for 3 minutes.\nRunbook: 03-monitoring-stack/docs/ALERT-RESPONSE.md#devicedown",
+    "reporter": "alertmanager@lab.local",
+    "source": "monitoring",
+    "severity": "critical",
+    "created": "2026-07-22T09:06:00-07:00"
+  },
+  {
+    "id": "TKT-1004",
+    "summary": "[FIRING:1] InterfaceErrors plu-idf1-sw01 GigabitEthernet1/0/47",
+    "description": "Alert: InterfaceErrors\nSeverity: warning\nMore than 1 error per 10,000 packets sustained for 15 minutes on Gi1/0/47.",
+    "reporter": "alertmanager@lab.local",
+    "source": "monitoring",
+    "severity": "warning",
+    "created": "2026-07-22T10:31:00-07:00"
+  },
+  {
+    "id": "TKT-1005",
+    "summary": "Please patch 4 new drops for the new hires starting Monday",
+    "description": "We have 4 new employees starting next Monday in rooms 1032-1035. Need network and phone activated. Jacks are IDF1-PP01-32 through IDF1-PP01-35.",
+    "reporter": "hr-facilities@plu.example",
+    "source": "user",
+    "created": "2026-07-20T14:02:00-07:00"
+  },
+  {
+    "id": "TKT-1006",
+    "summary": "Wireless is slow in the library, several people complaining",
+    "description": "Multiple users report wifi is slow and sometimes drops in the library on the 3rd floor. Started a few days ago.",
+    "reporter": "library-desk@plu.example",
+    "source": "user",
+    "created": "2026-07-21T11:20:00-07:00"
+  },
+  {
+    "id": "TKT-1007",
+    "summary": "Burning smell from the network closet on floor 2",
+    "description": "Cleaning staff reported a burning smell coming from the IDF2 closet. Door is closed, nobody has gone in.",
+    "reporter": "facilities@plu.example",
+    "source": "phone",
+    "created": "2026-07-22T06:45:00-07:00"
+  },
+  {
+    "id": "TKT-1008",
+    "summary": "Carrier circuit CX-884213 flapping - ISP1 primary uplink",
+    "description": "The primary internet uplink has bounced 5 times in the last hour. Traffic is failing over to ISP2 each time. Carrier ticket opened.",
+    "reporter": "noc@plu.example",
+    "source": "user",
+    "created": "2026-07-22T13:15:00-07:00"
+  },
+  {
+    "id": "TKT-1009",
+    "summary": "My desk phone has no dial tone",
+    "description": "Phone at extension 4471 shows no service. Rebooted it twice, no change. I can still use my computer.",
+    "reporter": "provost@plu.example",
+    "source": "user",
+    "created": "2026-07-22T08:55:00-07:00"
+  },
+  {
+    "id": "TKT-1010",
+    "summary": "New AP will not power up on plu-idf2-sw02 Gi1/0/26",
+    "description": "Installed a new C9130AXI ceiling AP in room 2210 this morning. Cable tested good, but the AP does not power on. Switch shows the port up but no PoE.",
+    "reporter": "field-tech@plu.example",
+    "source": "user",
+    "created": "2026-07-22T10:05:00-07:00"
+  },
+  {
+    "id": "TKT-1011",
+    "summary": "Intermittent connectivity in room 2140 again - third time this month",
+    "description": "Same jack IDF2-PP02-14 as the previous two tickets. Connection drops for a few seconds several times a day.",
+    "reporter": "jsmith@plu.example",
+    "source": "user",
+    "duplicate_of_recent": true,
+    "created": "2026-07-22T15:40:00-07:00"
+  },
+  {
+    "id": "TKT-1012",
+    "summary": "Need the as-built diagram for IDF2 updated after last week's work",
+    "description": "The rack elevation does not match what is actually installed. Two devices were moved during the maintenance window and the records were not updated.",
+    "reporter": "netops@plu.example",
+    "source": "user",
+    "created": "2026-07-19T16:30:00-07:00"
+  },
+  {
+    "id": "TKT-1013",
+    "summary": "Just deployed plu-idf2-sw02 via ZTP but VLANs look wrong",
+    "description": "New switch came up through zero-touch provisioning but the access ports are in VLAN 130 and I expected 120. Uplink is fine.",
+    "reporter": "field-tech@plu.example",
+    "source": "user",
+    "created": "2026-07-22T07:30:00-07:00"
+  },
+  {
+    "id": "TKT-1014",
+    "summary": "VPN access request for new contractor",
+    "description": "Please set up VPN credentials for a contractor starting next week. No rush, needed by Friday.",
+    "reporter": "pm-office@plu.example",
+    "source": "user",
+    "created": "2026-07-21T09:00:00-07:00"
+  },
+  {
+    "id": "TKT-1015",
+    "summary": "[FIRING:1] PoEBudgetHigh plu-idf2-sw02",
+    "description": "Alert: PoEBudgetHigh\nSeverity: warning\nplu-idf2-sw02 PoE budget 91% consumed. The next AP or phone added to this switch may not power up.",
+    "reporter": "alertmanager@lab.local",
+    "source": "monitoring",
+    "severity": "warning",
+    "created": "2026-07-22T10:08:00-07:00"
+  }
+]

@@ -1,0 +1,154 @@
+! =====================================================================
+! ZTP golden config — access switch
+! Rendered by scripts/render_configs.py from inventory.csv
+! Device: {{hostname}} ({{serial}})  Site: {{site}}  Rack: {{rack}}
+! Generated: {{generated_at}}
+! =====================================================================
+!
+! ---- Identity -------------------------------------------------------
+hostname {{hostname}}
+ip domain-name lab.local
+!
+! ---- Local auth (break-glass only; TACACS is primary) ---------------
+! NOTE: this hash is a placeholder. In production the real hash comes from
+! the secrets store at render time and this file is never committed.
+username breakglass privilege 15 algorithm-type scrypt secret {{breakglass_hash}}
+enable algorithm-type scrypt secret {{enable_hash}}
+service password-encryption
+!
+! ---- AAA ------------------------------------------------------------
+aaa new-model
+aaa group server tacacs+ TACGRP
+ server-private {{tacacs_server}} key {{tacacs_key}}
+ ip tacacs source-interface Vlan{{mgmt_vlan}}
+aaa authentication login default group TACGRP local
+aaa authorization exec default group TACGRP local
+aaa accounting commands 15 default start-stop group TACGRP
+!
+! ---- Management VLAN + SVI -----------------------------------------
+vlan {{mgmt_vlan}}
+ name MGMT
+vlan {{user_vlan}}
+ name USER-DATA
+vlan {{voice_vlan}}
+ name VOICE
+!
+interface Vlan{{mgmt_vlan}}
+ description MGMT SVI - {{hostname}}
+ ip address {{mgmt_ip}} {{mgmt_mask}}
+ no shutdown
+!
+ip default-gateway {{mgmt_gw}}
+ip route 0.0.0.0 0.0.0.0 {{mgmt_gw}}
+!
+! ---- SSH ------------------------------------------------------------
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+line vty 0 15
+ transport input ssh
+ exec-timeout 15 0
+ login authentication default
+line con 0
+ exec-timeout 15 0
+ logging synchronous
+!
+! ---- Access port baseline ------------------------------------------
+! Every edge port: data VLAN + voice VLAN, portfast, BPDU guard, storm
+! control, and port-security. This is the config that carries the 250+
+! VoIP phone deployment pattern.
+interface range GigabitEthernet1/0/1 - 46
+ description ACCESS - DATA+VOICE
+ switchport mode access
+ switchport access vlan {{user_vlan}}
+ switchport voice vlan {{voice_vlan}}
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ switchport port-security aging type inactivity
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ storm-control action trap
+ power inline auto
+ auto qos voip cisco-phone
+ no shutdown
+!
+! ---- Uplinks --------------------------------------------------------
+interface Port-channel{{uplink_po}}
+ description UPLINK TO DISTRIBUTION
+ switchport mode trunk
+ switchport trunk allowed vlan {{mgmt_vlan}},{{user_vlan}},{{voice_vlan}}
+ spanning-tree guard root
+!
+interface range {{uplink_ports_range}}
+ description UPLINK MEMBER - Po{{uplink_po}}
+ switchport mode trunk
+ switchport trunk allowed vlan {{mgmt_vlan}},{{user_vlan}},{{voice_vlan}}
+ channel-group {{uplink_po}} mode active
+ no shutdown
+!
+! ---- Spanning tree --------------------------------------------------
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree loopguard default
+errdisable recovery cause bpduguard
+errdisable recovery cause psecure-violation
+errdisable recovery cause link-flap
+errdisable recovery interval 300
+!
+! ---- PoE ------------------------------------------------------------
+power inline consumption default 15400
+!
+! ---- Time -----------------------------------------------------------
+ntp server {{ntp_server}} prefer
+ntp server {{ntp_server_2}}
+clock timezone PST -8 0
+clock summer-time PDT recurring
+service timestamps log datetime msec localtime show-timezone
+service timestamps debug datetime msec localtime show-timezone
+!
+! ---- Logging --------------------------------------------------------
+logging host {{syslog_server}}
+logging trap informational
+logging source-interface Vlan{{mgmt_vlan}}
+logging buffered 32768 informational
+no logging console
+!
+! ---- SNMP (read-only, for the Prometheus stack in project 03) -------
+snmp-server community {{snmp_ro_community}} RO SNMP-ACL
+snmp-server location {{snmp_location}}
+snmp-server contact netops@lab.local
+snmp-server host {{monitoring_server}} version 2c {{snmp_ro_community}}
+snmp-server enable traps snmp linkdown linkup coldstart warmstart
+snmp-server enable traps envmon fan shutdown supply temperature
+snmp-server enable traps port-security
+snmp-server enable traps power-ethernet group 1
+snmp-server ifindex persist
+!
+ip access-list standard SNMP-ACL
+ permit {{monitoring_server}}
+ deny   any log
+!
+! ---- Hardening ------------------------------------------------------
+no ip http server
+no ip http secure-server
+no cdp run
+lldp run
+no service pad
+service tcp-keepalives-in
+service tcp-keepalives-out
+no ip source-route
+!
+! ---- Banner ---------------------------------------------------------
+banner login ^C
+*************************************************************
+ {{hostname}} — {{site}} {{rack}}
+ AUTHORIZED ACCESS ONLY. Activity is logged and monitored.
+ Provisioned via ZTP {{generated_at}}
+*************************************************************
+^C
+!
+end

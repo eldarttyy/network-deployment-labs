@@ -1,0 +1,31 @@
+# PLU-HQ IDF2 Rack 01 — port assignment record
+# Last audit 2024-03-08. KNOWN STALE: this closet is the one the 2026 audit
+# was scheduled to fix. Left in its pre-audit state on purpose so the
+# validator has something real to find. See samples/REDLINE-EXAMPLE.md.
+site,space,rack,panel,panel_port,outlet_id,room,media,switch,switch_port,role,vlan,patch_color,status,description,last_verified,notes
+PLU,IDF2,R01,PP02,01,IDF2-PP02-01,Rm2001,CAT6,plu-idf2-sw02,GigabitEthernet1/0/1,USER,130,blue,in-service,USER:IDF2-PP02-01 Rm2001 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,02,IDF2-PP02-02,Rm2002,CAT6,plu-idf2-sw02,GigabitEthernet1/0/2,USER,130,blue,in-service,USER:IDF2-PP02-02 Rm2002 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,03,IDF2-PP02-03,Rm2003,CAT6,plu-idf2-sw02,GigabitEthernet1/0/3,USER,130,blue,in-service,USER:IDF2-PP02-03 Rm2003 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,04,IDF2-PP02-04,Rm2004,CAT6,plu-idf2-sw02,GigabitEthernet1/0/4,USER,130,blue,in-service,USER:IDF2-PP02-04 Rm2004 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,05,IDF2-PP02-05,Rm2005,CAT6,plu-idf2-sw02,GigabitEthernet1/0/5,USER,130,blue,in-service,USER:IDF2-PP02-05 Rm2005 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,06,IDF2-PP02-06,Rm2006,CAT6,plu-idf2-sw02,GigabitEthernet1/0/6,USER,130,blue,in-service,USER:IDF2-PP02-06 Rm2006 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,07,IDF2-PP02-07,Rm2007,CAT6,plu-idf2-sw02,GigabitEthernet1/0/7,USER,130,blue,in-service,USER:IDF2-PP02-07 Rm2007 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,08,IDF2-PP02-08,Rm2008,CAT6,plu-idf2-sw02,GigabitEthernet1/0/8,USER,130,blue,in-service,USER:IDF2-PP02-08 Rm2008 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,09,IDF2-PP02-09,Rm2009,CAT6,plu-idf2-sw02,GigabitEthernet1/0/9,USER,130,blue,in-service,USER:IDF2-PP02-09 Rm2009 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,10,IDF2-PP02-10,Rm2010,CAT6,plu-idf2-sw02,GigabitEthernet1/0/10,USER,130,blue,in-service,USER:IDF2-PP02-10 Rm2010 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,11,IDF2-PP02-11,Rm2011,CAT6,plu-idf2-sw02,GigabitEthernet1/0/11,USER,130,blue,in-service,USER:IDF2-PP02-11 Rm2011 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,12,IDF2-PP02-12,Rm2012,CAT6,plu-idf2-sw02,GigabitEthernet1/0/12,USER,130,blue,in-service,USER:IDF2-PP02-12 Rm2012 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,13,IDF2-PP02-13,Rm2013,CAT6,plu-idf2-sw02,GigabitEthernet1/0/13,USER,130,blue,in-service,USER:IDF2-PP02-13 Rm2013 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,14,IDF2-PP02-14,Rm2014,CAT6,plu-idf2-sw02,GigabitEthernet1/0/14,USER,130,blue,in-service,USER:IDF2-PP02-14 Rm2014 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,15,IDF2-PP02-15,Rm2015,CAT6,plu-idf2-sw02,GigabitEthernet1/0/15,USER,130,blue,in-service,USER:IDF2-PP02-15 Rm2015 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,16,IDF2-PP02-16,Rm2016,CAT6,plu-idf2-sw02,GigabitEthernet1/0/16,USER,130,blue,in-service,USER:IDF2-PP02-16 Rm2016 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,17,IDF2-PP02-17,Rm2017,CAT6,plu-idf2-sw02,GigabitEthernet1/0/17,USER,130,blue,in-service,USER:IDF2-PP02-17 Rm2017 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,18,IDF2-PP02-18,Rm2018,CAT6,plu-idf2-sw02,GigabitEthernet1/0/18,USER,130,blue,in-service,USER:IDF2-PP02-18 Rm2018 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,19,IDF2-PP02-19,Rm2019,CAT6,plu-idf2-sw02,GigabitEthernet1/0/19,USER,130,blue,in-service,USER:IDF2-PP02-19 Rm2019 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,20,IDF2-PP02-20,Rm2020,CAT6,plu-idf2-sw02,GigabitEthernet1/0/20,USER,130,blue,in-service,USER:IDF2-PP02-20 Rm2020 data+voice,2024-03-08,
+PLU,IDF2,R01,PP02,21,IDF2-PP02-21,Rm2021,CAT6,plu-idf2-sw02,GigabitEthernet1/0/21,AP,130,green,in-service,AP:IDF2-PP02-21 Rm2021 ceiling AP,2024-03-08,
+PLU,IDF2,R01,PP02,22,IDF2-PP02-22,Rm2022,CAT6,plu-idf2-sw02,GigabitEthernet1/0/22,AP,130,green,in-service,AP:IDF2-PP02-22 Rm2022 ceiling AP,2024-03-08,
+PLU,IDF2,R01,PP02,23,IDF2-PP02-23,,CAT6,plu-idf2-sw02,GigabitEthernet1/0/23,SPARE,130,,spare,SPARE:IDF2-PP02-23 terminated and tested,2024-03-08,not traced in 2024 audit
+PLU,IDF2,R01,PP02,24,IDF2-PP02-24,,CAT6,plu-idf2-sw02,GigabitEthernet1/0/24,SPARE,130,,spare,SPARE:IDF2-PP02-24 terminated and tested,2024-03-08,not traced in 2024 audit
+PLU,IDF2,R01,PP02,49,IDF2-PP02-49,Rm2049,CAT6,plu-idf2-sw02,GigabitEthernet1/0/49,USER,130,blue,in-service,USER:IDF2-PP02-49 Rm2049 data+voice,2024-03-08,record predates the 48-port switch replacement
+PLU,idf2,R1,PP2,9,idf2-pp2-9,Rm2009,CAT6,plu-idf2-sw02,gi1/0/9,USER,130,blue,in-service,ACCESS - DATA+VOICE,,added by hand during a move; never verified

@@ -1,0 +1,29 @@
+Cisco IOS XE Software, Version 17.09.04a
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a
+
+plu-access-sw uptime is 21 weeks, 3 days, 4 hours, 11 minutes
+Uptime for this control processor is 21 weeks, 3 days, 4 hours, 14 minutes
+System returned to ROM by Reload Command
+System restarted at 04:02:19 PST Mon Feb 23 2026
+System image file is "flash:packages.conf"
+
+Technology Package License Information:
+Technology-package  Type       Technology-package
+Current                        Next reboot
+------------------------------------------------------------
+network-advantage   Smart License   network-advantage
+
+cisco C9300-48P (X86) processor with 1331570K/6147K bytes of memory.
+Processor board ID FOC2447L0AB
+1 Virtual Ethernet interface
+52 Gigabit Ethernet interfaces
+4 Ten Gigabit Ethernet interfaces
+2048K bytes of non-volatile configuration memory.
+8388608K bytes of physical memory.
+
+Base Ethernet MAC Address          : 00:1a:2b:3c:4d:01
+Motherboard Assembly Number        : 73-18271-04
+System Serial Number               : FOC2447L0AB
+Model Number                       : C9300-48P
+
+Configuration register is 0x102

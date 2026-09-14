@@ -1,0 +1,76 @@
+# Lab inventory for the automation scripts.
+#
+# No credentials here — those come from NET_USER / NET_PASS / NET_ENABLE in the
+# environment. This file is safe to commit.
+
+groups:
+  all:
+    vars:
+      platform: cisco_ios
+      ntp_server: 10.20.10.5
+      syslog_server: 10.20.10.6
+      monitoring_server: 10.20.10.9
+      domain_name: lab.local
+      timezone: PST
+      timezone_offset: -8
+
+  access:
+    vars:
+      role: access
+      mgmt_vlan: 10
+      voice_vlan: 220
+      edge_port_range: GigabitEthernet1/0/1 - 46
+      uplink_po: 1
+
+  distribution:
+    vars:
+      role: distribution
+      mgmt_vlan: 10
+
+  new_deployment:
+    vars:
+      # Devices freshly provisioned by project 01, pending verification.
+      verify_strict: true
+
+devices:
+  plu-idf1-sw01:
+    host: 10.20.10.11
+    groups: [all, access, new_deployment]
+    vars:
+      user_vlan: 120
+      rack: IDF1-R01
+
+  plu-idf1-sw02:
+    host: 10.20.10.12
+    groups: [all, access, new_deployment]
+    vars:
+      user_vlan: 120
+      rack: IDF1-R01
+
+  plu-idf2-sw01:
+    host: 10.20.10.21
+    groups: [all, access]
+    vars:
+      user_vlan: 130
+      rack: IDF2-R01
+
+  plu-idf2-sw02:
+    host: 10.20.10.22
+    groups: [all, access]
+    vars:
+      user_vlan: 130
+      rack: IDF2-R01
+
+  plu-mdf-sw01:
+    host: 10.20.10.31
+    groups: [all, access]
+    vars:
+      user_vlan: 140
+      rack: MDF-R02
+
+  plu-mdf-dist01:
+    host: 10.20.10.2
+    platform: cisco_ios
+    groups: [all, distribution]
+    vars:
+      rack: MDF-R01

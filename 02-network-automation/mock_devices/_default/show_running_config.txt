@@ -1,0 +1,761 @@
+Building configuration...
+
+Current configuration : 9214 bytes
+!
+! Last configuration change at 09:14:22 PST Mon Jul 20 2026 by netops
+!
+version 17.9
+service timestamps debug datetime msec localtime show-timezone
+service timestamps log datetime msec localtime show-timezone
+service password-encryption
+!
+hostname plu-access-sw
+!
+boot-start-marker
+boot-end-marker
+!
+aaa new-model
+!
+aaa group server tacacs+ TACGRP
+ server-private 10.20.10.7 key 7 04780C1E
+ ip tacacs source-interface Vlan10
+!
+aaa authentication login default group TACGRP local
+aaa authorization exec default group TACGRP local
+aaa accounting commands 15 default start-stop group TACGRP
+!
+!
+username breakglass privilege 15 secret 9 $9$abcdefghijklmn
+!
+no ip domain-lookup
+ip domain-name lab.local
+!
+vlan 10
+ name MGMT
+vlan 120
+ name USER-DATA
+vlan 220
+ name VOICE
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree loopguard default
+errdisable recovery cause bpduguard
+errdisable recovery cause psecure-violation
+errdisable recovery cause link-flap
+errdisable recovery interval 300
+!
+interface GigabitEthernet1/0/1
+ description USER:IDF1-PP01-01 Rm1001 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/2
+ description USER:IDF1-PP01-02 Rm1002 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/3
+ description USER:IDF1-PP01-03 Rm1003 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/4
+ description USER:IDF1-PP01-04 Rm1004 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/5
+ description USER:IDF1-PP01-05 Rm1005 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/6
+ description USER:IDF1-PP01-06 Rm1006 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/7
+ description USER:IDF1-PP01-07 Rm1007 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/8
+ description USER:IDF1-PP01-08 Rm1008 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/9
+ description USER:IDF1-PP01-09 Rm1009 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/10
+ description USER:IDF1-PP01-10 Rm1010 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/11
+ description USER:IDF1-PP01-11 Rm1011 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/12
+ description USER:IDF1-PP01-12 Rm1012 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/13
+ description USER:IDF1-PP01-13 Rm1013 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/14
+ description USER:IDF1-PP01-14 Rm1014 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/15
+ description USER:IDF1-PP01-15 Rm1015 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/16
+ description USER:IDF1-PP01-16 Rm1016 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/17
+ description USER:IDF1-PP01-17 Rm1017 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/18
+ description USER:IDF1-PP01-18 Rm1018 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/19
+ description USER:IDF1-PP01-19 Rm1019 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/20
+ description USER:IDF1-PP01-20 Rm1020 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/21
+ description USER:IDF1-PP01-21 Rm1021 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/22
+ description USER:IDF1-PP01-22 Rm1022 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/23
+ description USER:IDF1-PP01-23 Rm1023 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/24
+ description USER:IDF1-PP01-24 Rm1024 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/25
+ description USER:IDF1-PP01-25 Rm1025 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/26
+ description USER:IDF1-PP01-26 Rm1026 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/27
+ description USER:IDF1-PP01-27 Rm1027 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/28
+ description USER:IDF1-PP01-28 Rm1028 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/29
+ description USER:IDF1-PP01-29 Rm1029 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/30
+ description USER:IDF1-PP01-30 Rm1030 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/31
+ description USER:IDF1-PP01-31 Rm1031 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/32
+ description USER:IDF1-PP01-32 Rm1032 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/33
+ description USER:IDF1-PP01-33 Rm1033 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/34
+ description USER:IDF1-PP01-34 Rm1034 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/35
+ description USER:IDF1-PP01-35 Rm1035 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/36
+ description USER:IDF1-PP01-36 Rm1036 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/37
+ description USER:IDF1-PP01-37 Rm1037 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/38
+ description USER:IDF1-PP01-38 Rm1038 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/39
+ description USER:IDF1-PP01-39 Rm1039 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/40
+ description USER:IDF1-PP01-40 Rm1040 data+voice
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/41
+ description AP:IDF1-PP01-41 Rm1041 ceiling AP
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/42
+ description AP:IDF1-PP01-42 Rm1042 ceiling AP
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/43
+ description AP:IDF1-PP01-43 Rm1043 ceiling AP
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/44
+ description AP:IDF1-PP01-44 Rm1044 ceiling AP
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/45
+ description SPARE:IDF1-PP01-45 terminated and tested
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/46
+ description SPARE:IDF1-PP01-46 terminated and tested
+ switchport access vlan 120
+ switchport mode access
+ switchport voice vlan 220
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 5
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ storm-control broadcast level 5.00
+ storm-control multicast level 5.00
+ power inline auto
+!
+interface GigabitEthernet1/0/47
+ description UPLINK:PLU-MDF-R01-SW01-Gi1/0/1 Po1 member
+ switchport mode trunk
+ switchport trunk allowed vlan 10,120,220
+ channel-group 1 mode active
+!
+interface GigabitEthernet1/0/48
+ description UPLINK:PLU-MDF-R01-SW01-Gi1/0/2 Po1 member
+ switchport mode trunk
+ switchport trunk allowed vlan 10,120,220
+ channel-group 1 mode active
+!
+interface Port-channel1
+ description UPLINK:PLU-MDF-R01-SW01-Po1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,120,220
+ spanning-tree guard root
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ description MGMT SVI - plu-access-sw
+ ip address 10.20.10.11 255.255.255.0
+!
+ip default-gateway 10.20.10.1
+ip route 0.0.0.0 0.0.0.0 10.20.10.1
+no ip http server
+no ip http secure-server
+!
+ip ssh version 2
+ip ssh time-out 60
+!
+ip access-list standard SNMP-ACL
+ permit 10.20.10.9
+ deny   any log
+!
+logging buffered 32768 informational
+no logging console
+logging host 10.20.10.6
+logging trap informational
+logging source-interface Vlan10
+!
+ntp server 10.20.10.5 prefer
+ntp server 10.20.10.8
+clock timezone PST -8 0
+clock summer-time PDT recurring
+!
+snmp-server community PLU-RO-2026 RO SNMP-ACL
+snmp-server location PLU-HQ IDF1 Rack01 U38
+snmp-server contact netops@lab.local
+snmp-server host 10.20.10.9 version 2c PLU-RO-2026
+snmp-server enable traps snmp linkdown linkup coldstart warmstart
+snmp-server enable traps envmon fan shutdown supply temperature
+snmp-server enable traps power-ethernet group 1
+snmp-server ifindex persist
+!
+lldp run
+no cdp run
+!
+line con 0
+ exec-timeout 15 0
+ logging synchronous
+line vty 0 15
+ exec-timeout 15 0
+ transport input ssh
+ login authentication default
+!
+end

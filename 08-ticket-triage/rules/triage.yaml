@@ -1,0 +1,341 @@
+# Triage policy.
+#
+# This file is the policy. triage.py is just the engine that applies it — which
+# means the rules are reviewable by people who do not read Python, and a change
+# to how tickets are prioritised is a diff someone can argue with in a pull
+# request rather than a change of behaviour nobody noticed.
+#
+# Design rules this policy follows:
+#
+#   * Priority is derived from IMPACT x URGENCY, never set directly. "This feels
+#     like a P1" is not a policy, and it is not repeatable at 3am.
+#   * Every decision cites the rule that made it. A triage tool that cannot
+#     explain itself gets overridden until nobody uses it.
+#   * The tool never LOWERS a priority a human set. It can raise one. Automation
+#     that quietly de-prioritises a human's judgement gets switched off, and it
+#     deserves to be.
+#   * Nothing is ever auto-closed. Auto-close is how a real outage gets filed as
+#     a duplicate and disappears.
+
+version: 3
+
+# --------------------------------------------------------------------------
+# Extraction — pull structured facts out of unstructured text.
+#
+# This works because of project 04's labeling standard. A user who reports
+# "jack IDF2-PP02-14 is dead" has handed the triage engine the site, the closet,
+# the panel, and the port, and the ticket routes itself. A user who reports "the
+# internet is broken in my office" has not.
+#
+# That is the return on a labeling standard, and it is why the standard is an
+# operational control rather than paperwork.
+extract:
+  - name: outlet_id
+    pattern: '\b((MDF|IDF\d+[A-Z]?)-(?:PP|FP)\d{2}-\d{2,3})\b'
+    sets:
+      # An outlet ID contains the closet, so a ticket that quotes one has
+      # already told us which space to send someone to.
+      space: '\2'
+
+  - name: device
+    pattern: '\b(plu-(?:idf\d+|mdf|dr)-(?:sw|dist|edge)\d+)\b'
+
+  - name: interface
+    pattern: '\b((?:Gi|Te|GigabitEthernet|TenGigabitEthernet)\d+/\d+/\d+)\b'
+
+  - name: circuit_id
+    pattern: '\b((?:CX|DW)-\d{5,6})\b'
+
+  - name: room
+    pattern: '\b(?:room|rm\.?)\s*([0-9]{3,4})\b'
+    flags: i
+
+  - name: space
+    pattern: '\b(MDF|IDF\d+[A-Z]?)\b'
+
+# --------------------------------------------------------------------------
+# Category — what kind of work is this. Drives routing.
+#
+# First match wins, so order matters: the specific patterns come before the
+# general ones.
+categories:
+  - name: outage
+    match:
+      any:
+        - 'whole (floor|building|site|closet) (is )?(down|offline|out)'
+        - 'everyone (in|on) .{0,30}(cannot|can.t|unable)'
+        - 'no (one|body) (can|is able to)'
+        - '\b(site|building)[- ]wide\b'
+        - 'entire (floor|building|department)'
+        # Alert names from project 03. The alert name is a far better category
+        # signal than the prose around it, and it is already standardised.
+        - '\bDeviceDown\b'
+        - '\bICMPProbeFailing\b'
+
+  - name: circuit
+    match:
+      any:
+        - '\b(CX|DW)-\d{5,6}\b'
+        - '\b(carrier|isp|circuit|dwdm|wave|long.haul)\b'
+        - '\bbgp\b'
+
+  # power comes before wireless and voice on purpose: "the new AP will not power
+  # up" is a power problem, and sending it to the wireless queue costs a day.
+  - name: power
+    match:
+      any:
+        - '\b(poe|power over ethernet|psu|power supply|pdu|ups|not powering)\b'
+        - '\b(PoEBudget\w*|PowerSupplyFailed|TemperatureHigh)\b'
+
+  # ...and move/add/change comes before voice for the same reason. "Please patch
+  # four new drops, network and phone needed" is scheduled work, not a voice
+  # fault, and the word "phone" must not be what decides that.
+  - name: move_add_change
+    match:
+      any:
+        - '\b(new|move|relocat\w+|install|activate|patch) (port|jack|drop|switch|phone|ap)\b'
+        - '\b(mac|moves?[/,] ?adds?[/,] ?changes?)\b'
+        - '\bplease (patch|activate|enable|provision)\b'
+        - '\bnew (hire|employee|starter)\b'
+
+  - name: connectivity
+    match:
+      any:
+        - '\b(no|lost|losing) (network|connectivity|connection|link)\b'
+        - '\b(port|jack|drop) (is )?(dead|down|not working)\b'
+        - 'cannot (connect|get on|reach) (the )?(network|internet)'
+        - '\bno link light\b'
+        - '\b(UplinkDown|PortChannelDegraded|DeviceSNMPDownButPingable)\b'
+
+  - name: wireless
+    match:
+      any: ['\b(wifi|wi-fi|wireless|ssid|access point|\bap\b)\b']
+
+  - name: voice
+    match:
+      any: ['\b(phone|voip|handset|extension|dial ?tone|8841|8845|7841)\b']
+
+  - name: performance
+    match:
+      any:
+        - '\b(slow|latency|lag|packet loss|dropping|intermittent|flapping)\b'
+        - '\b(errors?|crc|discards?)\b'
+        - '\b(InterfaceErrors|InterfaceDiscards|InterfaceFlapping|UplinkSaturated)\b'
+
+  - name: access_request
+    match:
+      any: ['\b(access|permission|vpn|account|credentials?|password)\b']
+
+  - name: documentation
+    match:
+      any: ['\b(audit|document\w*|label\w*|diagram|as.built|record)\b']
+
+  - name: default
+    match:
+      always: true
+
+# --------------------------------------------------------------------------
+# Impact — how many people are affected.
+#
+# Highest match wins. This is the axis users are worst at judging, because
+# everyone's own outage is total.
+impact:
+  - level: site
+    weight: 4
+    match:
+      any:
+        - '\b(site|building)[- ]wide\b'
+        - 'entire (building|site|campus)'
+        - '\b(mdf|core|distribution|uplink|backbone|dwdm)\b'
+        - '\b(CX|DW)-\d{5,6}\b'
+        - 'plu-(mdf|dr)-(dist|edge)\d+'
+
+  - level: closet
+    weight: 3
+    match:
+      any:
+        - 'whole (floor|closet|idf)'
+        - 'everyone (on|in) (the )?\d+(st|nd|rd|th) floor'
+        - '\bidf\d+\b.*\b(down|offline|out)\b'
+        - '\b(switch|stack) (is )?(down|offline|dead|rebooting)\b'
+
+  - level: group
+    weight: 2
+    match:
+      any:
+        - '\b(several|multiple|a few|some|many) (people|users|staff|phones|users are)\b'
+        - '\b(our|the) (team|department|office|lab|classroom)\b'
+        - '\b\d+ (users|people|phones|ports|jacks)\b'
+
+  - level: individual
+    weight: 1
+    default: true
+
+# --------------------------------------------------------------------------
+# Urgency — how broken is it.
+urgency:
+  - level: critical
+    weight: 4
+    match:
+      any:
+        - '\b(down|offline|dead|no service|outage|completely (unable|broken))\b'
+        - '\bcannot (work|teach|treat|operate)\b'
+        - '\b(smoke|burning|water|flood|sparking)\b'
+
+  - level: high
+    weight: 3
+    match:
+      any:
+        - '\b(intermittent|dropping|flapping|unusable|severely)\b'
+        - '\b(deadline|today|urgent|asap|immediately)\b'
+        - '\bpacket loss\b'
+
+  - level: medium
+    weight: 2
+    match:
+      any:
+        - '\b(slow|degraded|sometimes|occasionally|when possible)\b'
+        - '\bby (next week|friday|monday)\b'
+
+  - level: low
+    weight: 1
+    default: true
+
+# --------------------------------------------------------------------------
+# Priority matrix. Rows are impact, columns are urgency.
+#
+# Written out in full rather than computed from the weights, because the corner
+# cases are judgement calls and they should be visible:
+#
+#   site + low urgency = P3, not P4. Anything touching the whole site gets
+#   looked at the same day even when it sounds cosmetic — that is where the
+#   "I noticed one uplink LED is off" tickets live, and they are the cheapest
+#   outage you will ever prevent.
+#
+#   individual + critical = P3, not P2. One person completely down is real and
+#   is not a site emergency. Saying so out loud is what stops P2 from meaning
+#   nothing.
+priority_matrix:
+  site:       {critical: P1, high: P1, medium: P2, low: P3}
+  closet:     {critical: P1, high: P2, medium: P3, low: P3}
+  group:      {critical: P2, high: P3, medium: P3, low: P4}
+  individual: {critical: P3, high: P3, medium: P4, low: P4}
+
+# --------------------------------------------------------------------------
+# Overrides — narrow rules that beat the matrix.
+#
+# Each one names the incident class that justifies it. An override with no
+# stated reason is somebody's preference, and it will be argued about forever.
+overrides:
+  - name: monitoring-critical
+    when:
+      source: monitoring
+      severity: critical
+    set:
+      priority: P1
+    reason: >
+      A critical alert from project 03 has already been through a `for:` duration
+      and passed inhibition. It is not a user's guess about impact; it is a
+      measurement.
+
+  - name: monitoring-warning-is-not-a-page
+    when:
+      source: monitoring
+      severity: warning
+    set:
+      priority: P3
+    reason: >
+      Warning-severity alerts are daytime work by definition. Letting them page
+      is how a team learns to filter the whole alert channel to trash.
+
+  - name: safety-first
+    when:
+      matches: '\b(smoke|burning|sparking|water|flood|shock)\b'
+    set:
+      priority: P1
+      queue: facilities
+      tags: [safety, escalate-immediately]
+    reason: >
+      Not a network ticket. Route it to the people who can turn the power off,
+      and do not wait for the network diagnosis to finish first.
+
+  - name: vip-escalation
+    when:
+      reporter_in: vip_list
+    set:
+      priority_floor: P2
+    reason: >
+      An organisational reality rather than a technical one. It is written down
+      here so it is visible and reviewable, rather than living in whoever is on
+      the desk that day.
+
+  - name: new-deployment-verification
+    when:
+      matches: '\b(new (switch|deployment)|just (installed|racked|deployed)|ztp)\b'
+    set:
+      tags: [new-deployment, verify-compliance]
+      queue: deployment
+    reason: >
+      Problems on freshly deployed gear are usually configuration, not failure.
+      Run project 02's compliance check before troubleshooting anything else —
+      it takes 30 seconds and resolves a large share of these.
+
+  - name: repeat-offender
+    when:
+      duplicate_of_recent: true
+    set:
+      priority_floor: P2
+      tags: [recurring, needs-root-cause]
+    reason: >
+      The third ticket for the same port in a month is not three incidents. It is
+      one unresolved problem being closed three times, and closing it a fourth
+      time will not help.
+
+# --------------------------------------------------------------------------
+# Routing.
+queues:
+  outage: network-oncall
+  circuit: network-oncall
+  connectivity: field-services
+  wireless: wireless
+  voice: voice
+  power: field-services
+  performance: network-engineering
+  move_add_change: field-services
+  access_request: service-desk
+  documentation: network-engineering
+  default: service-desk
+
+# P1 goes to the on-call queue whatever the category says. Category tells you
+# what kind of work it is; priority tells you who needs to be holding it now.
+priority_queue_override:
+  P1: network-oncall
+
+# --------------------------------------------------------------------------
+# Response and resolution targets, in business hours.
+#
+# These are targets, not promises. Publish them only if you intend to measure
+# against them, because a published SLA nobody measures is a published lie.
+sla:
+  P1: {response_minutes: 15, resolve_hours: 4, business_hours_only: false}
+  P2: {response_minutes: 60, resolve_hours: 8, business_hours_only: false}
+  P3: {response_minutes: 240, resolve_hours: 24, business_hours_only: true}
+  P4: {response_minutes: 480, resolve_hours: 72, business_hours_only: true}
+
+business_hours:
+  start: "07:00"
+  end: "17:00"
+  days: [mon, tue, wed, thu, fri]
+  timezone: America/Los_Angeles
+
+# --------------------------------------------------------------------------
+vip_list:
+  - president@plu.example
+  - provost@plu.example
+  - cio@plu.example
+
+# Tickets from these senders are machine-generated. Trust their severity field
+# over anything their text says.
+automation_sources:
+  - alertmanager@lab.local
+  - prometheus@lab.local

@@ -1,0 +1,15 @@
+! Logging and time baseline.
+!
+! Time first: a syslog stream with wrong timestamps is worse than no syslog,
+! because it makes correlation actively misleading during an incident.
+!
+ntp server {{ntp_server}} prefer
+clock timezone {{timezone}} {{timezone_offset}} 0
+service timestamps log datetime msec localtime show-timezone
+service timestamps debug datetime msec localtime show-timezone
+!
+logging host {{syslog_server}}
+logging trap informational
+logging source-interface Vlan{{mgmt_vlan}}
+logging buffered 32768 informational
+no logging console

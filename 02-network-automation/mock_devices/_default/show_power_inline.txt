@@ -1,0 +1,13 @@
+Module   Available     Used     Remaining
+          (Watts)     (Watts)    (Watts)
+------   ---------   --------   ---------
+1           1100.0      412.4       687.6
+
+Interface Admin  Oper       Power   Device              Class Max
+                            (Watts)
+--------- ------ ---------- ------- ------------------- ----- ----
+Gi1/0/1   auto   on            6.5  IP Phone 8841       2     30.0
+Gi1/0/2   auto   on            6.5  IP Phone 8841       2     30.0
+Gi1/0/3   auto   on           15.4  AIR-AP2802I         4     30.0
+Gi1/0/4   auto   off           0.0  n/a                 n/a   30.0
+Gi1/0/5   auto   on            6.5  IP Phone 8841       2     30.0
